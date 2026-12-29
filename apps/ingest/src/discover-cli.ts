@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util';
 import { findSource } from '@khidki/core';
 import { CONNECTORS, HttpClient, type Board } from '@khidki/sources';
 import { loadConfig } from './config.ts';
-import { discover, mergeBoards, type Finding } from './discover.ts';
+import { discover, isTrialBoard, mergeBoards, type Finding } from './discover.ts';
 import { parseDirectory } from './directory.ts';
 import { OptOutList, loadBoards, loadExcluded, loadOptOuts, saveBoards } from './registry.ts';
 
@@ -48,7 +48,8 @@ async function main(): Promise<void> {
   const wanted = (board: Board) =>
     (!values.source || board.source === values.source) &&
     !excluded.has(`${board.source}/${board.board.toLowerCase()}`) &&
-    !optOuts.coversBoard(board);
+    !optOuts.coversBoard(board) &&
+    !isTrialBoard(board);
   const candidates = parseDirectory(csv).filter(wanted);
 
   const cache = join(config.dataDirectory, 'cache');

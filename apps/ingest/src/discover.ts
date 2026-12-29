@@ -15,6 +15,10 @@ const LANES = 6;
 const INDIAN_SHARE = 0.6;
 const FEWEST_JOBS_TO_JUDGE = 2;
 
+/** Hiring systems let employers practise on boards full of made-up jobs. */
+export const isTrialBoard = ({ board, company }: Board) =>
+  /sandbox|^demo\b/i.test(`${board} ${company ?? ''}`);
+
 /** A missing name is a blemish and not a reason to lose the board. */
 async function nameEmployer(board: Board, connector: Connector, http: HttpClient): Promise<string | null> {
   try {

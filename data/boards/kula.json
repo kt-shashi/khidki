@@ -1,0 +1,16 @@
+[
+  {"board":"alaan","company":"Alaan","indian":true},
+  {"board":"cashfree","company":"Cashfree Payments","indian":true},
+  {"board":"digantara","company":"Digantara","indian":true},
+  {"board":"goodera","company":"Goodera","indian":true},
+  {"board":"greylabs","company":"GreyLabs AI","indian":true},
+  {"board":"hire","company":"Kula","indian":true},
+  {"board":"neysa","company":"Neysa","indian":true},
+  {"board":"rocketlane","company":"Rocketlane"},
+  {"board":"slice","company":"slice","indian":true},
+  {"board":"uniqode","company":"Uniqode","indian":true},
+  {"board":"usemultiplier","company":"Multiplier","indian":true},
+  {"board":"weworkindia","company":"WeWork India","indian":true},
+  {"board":"wizcommerce","company":"WizCommerce","indian":true},
+  {"board":"zamp-ai","company":"Zamp"}
+]
