@@ -46,6 +46,23 @@ describe('normalizeJob', () => {
     });
   });
 
+  it.each([
+    'Join our Talent Community',
+    'General Application',
+    "Don't see what you're looking for?",
+    'Account Executive (Future Opportunities)',
+    '12.Employee Referral - For Internal Use Only',
+  ])('leaves out "%s", which has no vacancy behind it', (title) => {
+    expect(normalizeJob({ ...posting, title }, context)).toEqual({ ok: false, reason: 'no-vacancy' });
+  });
+
+  it.each(['Talent Acquisition Specialist', 'Application Engineer', 'Pipeline Engineer', 'Test Engineer'])(
+    'keeps "%s"',
+    (title) => {
+      expect(normalizeJob({ ...posting, title }, context).ok).toBe(true);
+    },
+  );
+
   it('keeps ids stable and gives copies of one role the same fingerprint', () => {
     const read = (job: RawJob, from: typeof context) => {
       const result = normalizeJob(job, from);

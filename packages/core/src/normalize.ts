@@ -10,6 +10,7 @@ import { placeJob } from './location/place.ts';
 import { cleanCompany } from './text/company.ts';
 import { blocksToText, htmlToBlocks } from './text/html.ts';
 import { cleanTitle } from './text/title.ts';
+import { isRealOpening } from './vacancy.ts';
 
 export interface NormalizeContext {
   source: string;
@@ -20,7 +21,7 @@ export interface NormalizeContext {
 }
 
 export type NormalizeResult =
-  { ok: true; job: Job } | { ok: false; reason: 'invalid' | 'outside-india'; detail?: string };
+  { ok: true; job: Job } | { ok: false; reason: 'invalid' | 'no-vacancy' | 'outside-india'; detail?: string };
 
 const toUtc = (date: string | null | undefined) => (date ? new Date(date).toISOString() : null);
 
@@ -33,6 +34,7 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
   const raw = parsed.data;
   const title = cleanTitle(raw.title);
   const company = cleanCompany(raw.company);
+  if (!isRealOpening(title)) return { ok: false, reason: 'no-vacancy' };
 
   const blocks = htmlToBlocks(raw.descriptionHtml);
   const description = blocksToText(blocks);
@@ -68,7 +70,7 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
       employmentType,
       salary: raw.salary ?? readRupeeSalary(description),
       skills: readSkills(title, description),
-      highlights: readHighlights(blocks, context.excerpt ?? DEFAULT_LIMITS),
+      highlights: readHighlights(blocks, company, context.excerpt ?? DEFAULT_LIMITS),
       postedAt: toUtc(raw.postedAt),
       expiresAt: toUtc(raw.expiresAt),
       fingerprint: jobFingerprint({ company, title, ...placement }),
