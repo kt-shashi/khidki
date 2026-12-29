@@ -1,0 +1,15 @@
+name: Something is wrong
+description: A job is misread, a search misses something, or a page misbehaves.
+labels: [bug]
+body:
+  - type: textarea
+    id: seen
+    attributes:
+      label: What happened, and what did you expect?
+      description: Please leave out personal details, such as a recruiter's phone number.
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: Address of the page
