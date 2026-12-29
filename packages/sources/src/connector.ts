@@ -34,4 +34,9 @@ export interface Connector {
   /** Milliseconds to leave between requests, and the site they apply to. */
   pace: { site: string; intervalMs: number };
   read(board: Board, http: HttpClient, options?: ReadOptions): Promise<Feed>;
+  /**
+   * Look up the employer's proper name, for feeds that leave it out. Used once,
+   * when a board is first found, so that people see "OpenAI" and not "Openai".
+   */
+  findName?(board: string, http: HttpClient): Promise<string | null>;
 }

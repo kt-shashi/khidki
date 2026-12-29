@@ -1,4 +1,5 @@
 import type { RawJob, WorkMode } from '@khidki/core';
+import { decodeHTML } from 'entities';
 import type { z } from 'zod';
 import type { Feed } from '../connector.ts';
 
@@ -33,6 +34,12 @@ export function toIso(date: string | number | null | undefined): string | null {
   const value = typeof date === 'number' && date < 1e11 ? date * 1000 : date;
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+/** The employer's name from the title of its public job page: "Acme Jobs" gives "Acme". */
+export function nameFromPage(html: string): string | null {
+  const title = decodeHTML(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? '').trim();
+  return title.replace(/\s*(?:[-–|]\s*)?(?:jobs|careers|job openings)$/i, '').trim() || null;
 }
 
 const ACRONYMS = new Set(['ai', 'hr', 'io', 'it', 'uk', 'us', 'usa']);
