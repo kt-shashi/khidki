@@ -1,8 +1,6 @@
 import {
-  citiesInMarket,
   expandQuery,
   findCity,
-  marketOf,
   type Category,
   type EmploymentType,
   type Highlights,
@@ -73,16 +71,14 @@ const DAY = 86_400_000;
 const OPEN = 'jobs.closed_at IS NULL AND jobs.duplicate = 0';
 
 const SUMMARY = `
-  jobs.id, jobs.title, jobs.scope, jobs.work_mode, jobs.level, jobs.min_years, jobs.max_years,
+  jobs.row, jobs.id, jobs.title, jobs.scope, jobs.work_mode, jobs.level, jobs.min_years, jobs.max_years,
   jobs.employment_type, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period,
   jobs.posted_at, jobs.listed_at, companies.name AS company_name, companies.slug AS company_slug,
   (SELECT group_concat(city, ',') FROM job_cities WHERE job = jobs.row) AS cities`;
 
 const DETAIL = `${SUMMARY},
-  jobs.source, jobs.board, jobs.url, jobs.apply_url, jobs.category, jobs.skills, jobs.highlights,
-  jobs.last_seen_at, jobs.closed_at`;
-
-const FROM = 'jobs JOIN companies ON companies.row = jobs.company';
+  jobs.source, jobs.board, jobs.category, jobs.last_seen_at, jobs.closed_at,
+  job_details.url, job_details.apply_url, job_details.skills, job_details.highlights`;
 
 /** Words that say nothing about which job someone wants. */
 const FILLER = new Set([
@@ -118,21 +114,14 @@ export function toTextQuery(query: string): string | null {
 }
 
 function toConditions(filters: JobFilters, now: Date): Condition[] {
-  const conditions: Condition[] = [];
+  const conditions: Condition[] = [{ sql: OPEN, values: [] }];
   const where = (sql: string, ...values: Value[]) => conditions.push({ sql, values });
 
-  if (filters.market) {
-    const cities = citiesInMarket(filters.market);
-    const slugs = cities.length > 0 ? cities : [filters.market];
-    where(
-      `jobs.row IN (SELECT job FROM job_cities WHERE city IN (${slugs.map(() => '?').join(', ')}))`,
-      ...slugs,
-    );
-  }
+  if (filters.market) where('jobs.row IN (SELECT job FROM job_cities WHERE market = ?)', filters.market);
   if (filters.workMode) where('jobs.work_mode = ?', filters.workMode);
   if (filters.level) where('jobs.level = ?', filters.level);
   if (filters.category) where('jobs.category = ?', filters.category);
-  if (filters.company) where('companies.slug = ?', filters.company);
+  if (filters.company) where('jobs.company = (SELECT row FROM companies WHERE slug = ?)', filters.company);
   if (filters.postedWithinDays) {
     where('jobs.listed_at >= ?', new Date(now.getTime() - filters.postedWithinDays * DAY).toISOString());
   }
@@ -147,55 +136,49 @@ export class JobSearch {
   }
 
   search(filters: JobFilters, page: { number: number; size: number }, now = new Date()): JobPage {
-    const { from, where, values, textQuery } = this.#scope(filters, now);
+    const { matches, from, where, values, hasText } = this.#select(filters, now);
     const { total } = this.#db
-      .prepare(`SELECT count(*) AS total FROM ${from} WHERE ${where}`)
-      .get(...values) as {
-      total: number;
-    };
+      .prepare(`${matches} SELECT count(*) AS total FROM ${from} WHERE ${where}`)
+      .get(...values) as { total: number };
 
-    // Text matches are weighted towards the title, then fade as a posting ages:
-    // a perfect match from last month should not hide a good one from today.
-    const order = textQuery
-      ? `bm25(jobs_text, 10.0, 6.0, 3.0, 1.0)
-         / (1.0 + max(0, julianday(?) - julianday(jobs.listed_at)) / 21.0), jobs.listed_at DESC, jobs.row DESC`
+    // Text matches fade as a posting ages: a perfect match from last month
+    // should not hide a good one from today.
+    const order = hasText
+      ? `matched.score / (1.0 + max(0, julianday(?) - julianday(jobs.listed_at)) / 21.0),
+         jobs.listed_at DESC, jobs.row DESC`
       : 'jobs.listed_day DESC, jobs.turn, jobs.listed_at DESC, jobs.row DESC';
     const rows = this.#db
-      .prepare(`SELECT ${SUMMARY} FROM ${from} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
+      .prepare(`${matches} SELECT jobs.row FROM ${from} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
       .all(
         ...values,
-        ...(textQuery ? [now.toISOString()] : []),
+        ...(hasText ? [now.toISOString()] : []),
         page.size,
         (Math.max(1, page.number) - 1) * page.size,
       );
-    return { jobs: (rows as Row[]).map(toSummary), total };
+    return { jobs: this.#summaries(rows), total };
   }
 
   /** How many open jobs each market has under the other filters, largest first. */
   countByMarket(filters: JobFilters, now = new Date()): { market: string; jobs: number }[] {
-    const { from, where, values } = this.#scope({ ...filters, market: undefined }, now);
+    const { matches, from, where, values } = this.#select({ ...filters, market: undefined }, now);
+    // One job in both Noida and Gurugram is still one job in Delhi NCR.
     const rows = this.#db
       .prepare(
-        `SELECT job_cities.city, jobs.row AS job
-         FROM ${from} JOIN job_cities ON job_cities.job = jobs.row WHERE ${where}`,
+        `${matches} SELECT job_cities.market, count(DISTINCT jobs.row) AS jobs
+         FROM ${from} JOIN job_cities ON job_cities.job = jobs.row WHERE ${where}
+         GROUP BY job_cities.market ORDER BY jobs DESC, job_cities.market`,
       )
-      .all(...values) as { city: string; job: number }[];
-
-    // One job in both Noida and Gurugram is still one job in Delhi NCR.
-    const markets = new Map<string, Set<number>>();
-    for (const { city: slug, job } of rows) {
-      const city = findCity(slug);
-      if (!city) continue;
-      const market = marketOf(city);
-      markets.set(market, (markets.get(market) ?? new Set()).add(job));
-    }
-    return [...markets]
-      .map(([market, jobs]) => ({ market, jobs: jobs.size }))
-      .sort((a, b) => b.jobs - a.jobs || a.market.localeCompare(b.market));
+      .all(...values) as { market: string; jobs: number }[];
+    return rows.map(({ market, jobs }) => ({ market, jobs }));
   }
 
   find(id: string): JobDetail | null {
-    const row = this.#db.prepare(`SELECT ${DETAIL} FROM ${FROM} WHERE jobs.id = ?`).get(id);
+    const row = this.#db
+      .prepare(
+        `SELECT ${DETAIL} FROM jobs JOIN companies ON companies.row = jobs.company
+         JOIN job_details ON job_details.job = jobs.row WHERE jobs.id = ?`,
+      )
+      .get(id);
     return row ? toDetail(row as Row) : null;
   }
 
@@ -203,14 +186,16 @@ export class JobSearch {
   similarTo(job: JobDetail, limit: number): JobSummary[] {
     const rows = this.#db
       .prepare(
-        `SELECT ${SUMMARY} FROM ${FROM}
-         WHERE ${OPEN} AND jobs.category = :category AND companies.slug <> :company
+        `WITH here AS MATERIALIZED (
+           SELECT DISTINCT theirs.job FROM job_cities AS ours
+           JOIN job_cities AS theirs ON theirs.market = ours.market
+           WHERE ours.job = (SELECT row FROM jobs WHERE id = :id)
+         )
+         SELECT jobs.row FROM jobs
+         WHERE ${OPEN} AND jobs.category = :category
+           AND jobs.company <> (SELECT row FROM companies WHERE slug = :company)
          ORDER BY
-           (jobs.level IS :level) * 2 + (jobs.work_mode = :workMode)
-           + 2 * EXISTS (
-               SELECT 1 FROM job_cities AS theirs JOIN job_cities AS ours ON ours.city = theirs.city
-               WHERE theirs.job = jobs.row AND ours.job = (SELECT row FROM jobs WHERE id = :id)
-             ) DESC,
+           (jobs.level IS :level) * 2 + (jobs.work_mode = :workMode) + (jobs.row IN here) * 2 DESC,
            jobs.listed_at DESC
          LIMIT :limit`,
       )
@@ -222,21 +207,45 @@ export class JobSearch {
         id: job.id,
         limit,
       });
-    return (rows as Row[]).map(toSummary);
+    return this.#summaries(rows);
   }
 
-  #scope(filters: JobFilters, now: Date) {
-    const textQuery = filters.query ? toTextQuery(filters.query) : null;
+  /**
+   * The parts of a query that picks jobs. Text is matched once, before anything
+   * else: left to itself, SQLite may repeat the match for every row it joins.
+   */
+  #select(filters: JobFilters, now: Date) {
+    const text = filters.query ? toTextQuery(filters.query) : null;
     const conditions = toConditions(filters, now);
-    if (textQuery) conditions.unshift({ sql: 'jobs_text MATCH ?', values: [textQuery] });
     return {
-      textQuery,
-      from: textQuery
-        ? `jobs_text JOIN jobs ON jobs.row = jobs_text.rowid JOIN companies ON companies.row = jobs.company`
-        : FROM,
-      where: [OPEN, ...conditions.map(({ sql }) => sql)].join(' AND '),
-      values: conditions.flatMap(({ values }) => values),
+      hasText: text !== null,
+      matches: text
+        ? `WITH matched AS MATERIALIZED (
+             SELECT rowid AS row, bm25(jobs_text, 10.0, 6.0, 3.0, 1.0) AS score
+             FROM jobs_text WHERE jobs_text MATCH ?
+           )`
+        : '',
+      from: text ? 'matched CROSS JOIN jobs ON jobs.row = matched.row' : 'jobs',
+      where: conditions.map(({ sql }) => sql).join(' AND '),
+      values: [...(text ? [text] : []), ...conditions.flatMap(({ values }) => values)],
     };
+  }
+
+  /** Load what a list shows for the jobs already picked, in the order they were picked. */
+  #summaries(picked: Record<string, unknown>[]): JobSummary[] {
+    const order = picked.map(({ row }) => row as number);
+    if (order.length === 0) return [];
+    const loaded = this.#db
+      .prepare(
+        `SELECT ${SUMMARY} FROM jobs JOIN companies ON companies.row = jobs.company
+         WHERE jobs.row IN (${order.map(() => '?').join(', ')})`,
+      )
+      .all(...order) as Row[];
+    const byRow = new Map(loaded.map((row) => [row['row'], row]));
+    return order
+      .map((row) => byRow.get(row))
+      .filter((row) => row !== undefined)
+      .map(toSummary);
   }
 }
 

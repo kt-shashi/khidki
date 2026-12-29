@@ -66,6 +66,21 @@ export class Directory {
     return { ...row } as unknown as SiteStats;
   }
 
+  /**
+   * Open jobs that search engines may list: employers' own postings only. Job
+   * boards share theirs on the condition that they are not passed on.
+   */
+  indexableJobs(): { id: string; title: string; company: { name: string }; listedAt: string }[] {
+    const rows = this.#db
+      .prepare(
+        `SELECT jobs.id, jobs.title, jobs.listed_at AS listedAt, companies.name AS company
+         FROM jobs JOIN companies ON companies.row = jobs.company
+         WHERE ${OPEN} AND direct = 1 ORDER BY jobs.listed_at DESC`,
+      )
+      .all() as { id: string; title: string; listedAt: string; company: string }[];
+    return rows.map(({ company, ...job }) => ({ ...job, company: { name: company } }));
+  }
+
   sources(): SourceStats[] {
     const rows = this.#db
       .prepare(
