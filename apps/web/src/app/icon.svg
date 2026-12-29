@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <style>
+    .frame { stroke: #1a1a1e; }
+    @media (prefers-color-scheme: dark) { .frame { stroke: #f3f3f0; } }
+  </style>
+  <path d="M13 4h5.6A1.4 1.4 0 0 1 20 5.4V11h-7z" fill="#f5a300" />
+  <rect class="frame" x="2.75" y="2.75" width="18.5" height="18.5" rx="3.2" stroke-width="2" />
+  <path class="frame" d="M12 3v18M3 12h18" stroke-width="2" />
+</svg>
