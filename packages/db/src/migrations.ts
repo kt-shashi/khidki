@@ -37,6 +37,7 @@ export const MIGRATIONS: readonly string[] = [
     skills           TEXT NOT NULL,
     highlights       TEXT NOT NULL,
     posted_at        TEXT,
+    expires_at       TEXT,
     first_seen_at    TEXT NOT NULL,
     last_seen_at     TEXT NOT NULL,
     closed_at        TEXT,

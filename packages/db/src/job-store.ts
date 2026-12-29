@@ -95,6 +95,14 @@ export class JobStore {
     return Number(changes);
   }
 
+  /** Close jobs whose source said they would be over by now. */
+  closeExpired(now: Date): number {
+    const { changes } = this.#db
+      .prepare('UPDATE jobs SET closed_at = :now WHERE closed_at IS NULL AND expires_at <= :now')
+      .run({ now: now.toISOString() });
+    return Number(changes);
+  }
+
   /** Forget jobs that closed long ago, and employers with no jobs left. */
   purge(now: Date, closedForDays = 30): number {
     return transaction(this.#db, () => {
@@ -162,11 +170,11 @@ export class JobStore {
         `INSERT INTO jobs (
            id, source, board, external_id, direct, company, title, url, apply_url, scope, work_mode, category,
            level, min_years, max_years, employment_type, salary_min, salary_max, salary_currency, salary_period,
-           skills, highlights, posted_at, first_seen_at, last_seen_at, fingerprint
+           skills, highlights, posted_at, expires_at, first_seen_at, last_seen_at, fingerprint
          ) VALUES (
            :id, :source, :board, :externalId, :direct, :company, :title, :url, :applyUrl, :scope, :workMode, :category,
            :level, :minYears, :maxYears, :employmentType, :salaryMin, :salaryMax, :salaryCurrency, :salaryPeriod,
-           :skills, :highlights, :postedAt, :now, :now, :fingerprint
+           :skills, :highlights, :postedAt, :expiresAt, :now, :now, :fingerprint
          )
          ON CONFLICT (id) DO UPDATE SET
            direct = excluded.direct, company = excluded.company, title = excluded.title, url = excluded.url,
@@ -176,7 +184,7 @@ export class JobStore {
            salary_min = excluded.salary_min, salary_max = excluded.salary_max,
            salary_currency = excluded.salary_currency, salary_period = excluded.salary_period,
            skills = excluded.skills, highlights = excluded.highlights,
-           posted_at = coalesce(excluded.posted_at, posted_at),
+           posted_at = coalesce(excluded.posted_at, posted_at), expires_at = excluded.expires_at,
            last_seen_at = excluded.last_seen_at, closed_at = NULL, fingerprint = excluded.fingerprint
          RETURNING row`,
       )
@@ -204,6 +212,7 @@ export class JobStore {
         skills: JSON.stringify(job.skills),
         highlights: JSON.stringify(job.highlights),
         postedAt: job.postedAt,
+        expiresAt: job.expiresAt,
         now,
         fingerprint: job.fingerprint,
       });
