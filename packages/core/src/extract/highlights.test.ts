@@ -14,7 +14,7 @@ const POSTING = `
 
 describe('readHighlights', () => {
   it('takes duties and requirements, and leaves company talk and benefits out', () => {
-    const highlights = readHighlights(htmlToBlocks(POSTING));
+    const highlights = readHighlights(htmlToBlocks(POSTING), 'Acme');
     expect(highlights.duties).toEqual([
       'Design services that ship anvils on time',
       'Review code from the team',
@@ -24,12 +24,33 @@ describe('readHighlights', () => {
   });
 
   it('never keeps a line with contact details', () => {
-    expect(JSON.stringify(readHighlights(htmlToBlocks(POSTING)))).not.toContain('priya');
+    expect(JSON.stringify(readHighlights(htmlToBlocks(POSTING), 'Acme'))).not.toContain('priya');
+  });
+
+  it('recognises headings typed as ordinary lines, and prefers words about the role', () => {
+    const { summary, duties, requirements } = readHighlights(
+      htmlToBlocks(`
+        <p>Acme is a leading maker of anvils, trusted by blacksmiths across the whole country since 1950.</p>
+        <p>The Role</p>
+        <p>You will run the workshop where every anvil is tested before it leaves for its new owner.</p>
+        <p>What You'll Do</p><ul><li>Test anvils with a very large hammer</li></ul>
+        <p>What We're Looking For</p><ul><li>Two strong arms and steady nerves</li></ul>`),
+      'Acme',
+    );
+    expect(summary).toMatch(/^You will run the workshop/);
+    expect(duties).toEqual(['Test anvils with a very large hammer']);
+    expect(requirements).toEqual(['Two strong arms and steady nerves']);
+  });
+
+  it('falls back on the introduction only when a posting says nothing else', () => {
+    const intro =
+      'Acme is a leading maker of anvils, trusted by blacksmiths across the whole country since 1950.';
+    expect(readHighlights(htmlToBlocks(`<p>${intro}</p>`), 'Acme').summary).toBe(intro);
   });
 
   it('stays inside its limits, however long the posting is', () => {
     const items = Array.from({ length: 30 }, () => `<li>${'word '.repeat(100)}</li>`).join('');
-    const { duties } = readHighlights(htmlToBlocks(`<h2>Responsibilities</h2><ul>${items}</ul>`));
+    const { duties } = readHighlights(htmlToBlocks(`<h2>Responsibilities</h2><ul>${items}</ul>`), 'Acme');
     expect(duties).toHaveLength(4);
     expect(Math.max(...duties.map((point) => point.length))).toBeLessThanOrEqual(181);
   });

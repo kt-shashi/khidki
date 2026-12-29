@@ -125,6 +125,27 @@ describe('remote jobs outside India', () => {
   });
 });
 
+describe('jobs done abroad', () => {
+  it.each([
+    ['Scada Technician (Saudi Arabia)', ''],
+    ['Commis II - Bakery & Pastry | Dubai Restaurant', ''],
+    ['Demi Chef De Partie - Dubai', ''],
+    ['Site Engineer', 'The engineer will be based at our project site in Qatar.'],
+    ['Welder', 'Candidates must be ready to relocate to Saudi Arabia within a month.'],
+  ])('leaves out "%s", though it is advertised in India', (title, description) => {
+    expect(place('Mumbai, India', { title, description })).toBeNull();
+  });
+
+  it.each([
+    ['Technical Recruiter - Singapore Market', ''],
+    ['SF Consultant - ECP UAE Payroll', ''],
+    ['SDET II (Japan Market)', ''],
+    ['Account Executive', 'Our offices are in Dubai, Singapore and Bengaluru.'],
+  ])('keeps "%s", which serves customers there from India', (title, description) => {
+    expect(place('Mumbai, India', { title, description })).toMatchObject({ scope: 'india' });
+  });
+});
+
 it('only counts shared city names next to another sign of India', () => {
   expect(citiesIn('Surat')).toEqual([]);
   expect(citiesIn('Surat, Gujarat')).toEqual(['surat']);
