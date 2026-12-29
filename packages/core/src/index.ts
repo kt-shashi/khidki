@@ -17,3 +17,4 @@ export { expandQuery } from './search/synonyms.ts';
 export { hasContactDetails } from './text/contact.ts';
 export { blocksToText, htmlToBlocks, tidy, type Block } from './text/html.ts';
 export { slugify } from './text/slug.ts';
+export { SOURCES, findSource, type Source, type SourceId } from './sources.ts';

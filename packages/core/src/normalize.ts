@@ -20,6 +20,8 @@ export interface NormalizeContext {
 export type NormalizeResult =
   { ok: true; job: Job } | { ok: false; reason: 'invalid' | 'outside-india'; detail?: string };
 
+const toUtc = (date: string | null | undefined) => (date ? new Date(date).toISOString() : null);
+
 /** Turn a source's posting into a listing, or say why it cannot be one. */
 export function normalizeJob(input: RawJob, context: NormalizeContext): NormalizeResult {
   const parsed = rawJobSchema.safeParse(input);
@@ -65,7 +67,8 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
       salary: raw.salary ?? readRupeeSalary(description),
       skills: readSkills(title, description),
       highlights: readHighlights(blocks, context.excerpt ?? DEFAULT_LIMITS),
-      postedAt: raw.postedAt ? new Date(raw.postedAt).toISOString() : null,
+      postedAt: toUtc(raw.postedAt),
+      expiresAt: toUtc(raw.expiresAt),
       fingerprint: jobFingerprint({ company, title, ...placement }),
     },
   };
