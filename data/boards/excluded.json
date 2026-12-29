@@ -1,7 +1,12 @@
 [
-  { "source": "lever", "board": "jobgether", "reason": "A job portal that reposts other employers' openings." },
-  { "source": "greenhouse", "board": "prolificacademicltd", "reason": "Paid research tasks, not jobs." },
-  { "source": "greenhouse", "board": "agency", "reason": "Meridial: freelance AI-training tasks, not jobs." },
   { "source": "ashby", "board": "lilt-production", "reason": "Freelance AI-training and voice tasks, not jobs." },
-  { "source": "greenhouse", "board": "coupanginternal", "reason": "Internal board. The public one is \"coupang\"." }
+  { "source": "greenhouse", "board": "agency", "reason": "Meridial: freelance AI-training tasks, not jobs." },
+  { "source": "greenhouse", "board": "coupanginternal", "reason": "Internal board. The public one is \"coupang\"." },
+  { "source": "greenhouse", "board": "prolificacademicltd", "reason": "Paid research tasks, not jobs." },
+  { "source": "lever", "board": "jobgether", "reason": "A job portal that reposts other employers' openings." },
+  { "source": "lever", "board": "linkedin", "reason": "A test sandbox with made-up jobs." },
+  { "source": "lever", "board": "rws", "reason": "RWS TrainAI: freelance AI-training tasks, not jobs." },
+  { "source": "lever", "board": "weloglobal", "reason": "Freelance rating and AI-training tasks, not jobs." },
+  { "source": "workable", "board": "apt-resources", "reason": "Recruits in India for jobs abroad." },
+  { "source": "workable", "board": "eramtalent-1", "reason": "Recruits in India for jobs in Saudi Arabia." }
 ]
