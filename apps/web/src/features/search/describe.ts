@@ -1,0 +1,33 @@
+import { marketName } from '@khidki/core';
+import type { JobFilters } from '@khidki/db';
+import { CATEGORY_LABELS, plural } from '@/lib/format';
+
+const LEVEL_WORDS = {
+  fresher: 'open to freshers',
+  mid: '1–4 years of experience',
+  senior: '5–7 years of experience',
+  lead: '8 or more years, or a lead role',
+} as const;
+
+/** Say a search back in plain words: "312 hybrid jobs for “react” in Bengaluru". */
+export function describeSearch(filters: JobFilters, total: number): string {
+  const { query, market, workMode, category, level, postedWithinDays } = filters;
+  const kind = [
+    workMode === 'onsite' ? 'in-office' : workMode,
+    category && category !== 'other'
+      ? CATEGORY_LABELS[category].replace(/^[A-Z](?![A-Z])/, (letter) => letter.toLowerCase())
+      : null,
+  ].filter(Boolean);
+  const noun = level === 'intern' ? 'internship' : 'job';
+
+  const phrase = [
+    plural(total, [...kind, noun].join(' ')),
+    query && `for “${query}”`,
+    market && `in ${marketName(market)}`,
+    postedWithinDays &&
+      (postedWithinDays === 1 ? 'from the last day' : `from the last ${postedWithinDays} days`),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return level && level !== 'intern' ? `${phrase}, ${LEVEL_WORDS[level]}` : phrase;
+}
