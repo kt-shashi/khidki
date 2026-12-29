@@ -66,6 +66,8 @@ it.each([
   ['LILT (Production)', 'LILT'],
   ['Acme | Careers', 'Acme'],
   ['Jobs', 'Jobs'],
+  ['Cashfree Payments India Private Limited', 'Cashfree Payments India'],
+  ['Plane Software, Inc.', 'Plane Software'],
   ['Production Resource Group', 'Production Resource Group'],
 ])('names the employer behind "%s"', (name, expected) => {
   expect(cleanCompany(name)).toBe(expected);
