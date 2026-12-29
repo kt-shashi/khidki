@@ -13,6 +13,7 @@ export interface BoardRead {
   feedSize: number;
   /** The postings that passed. */
   jobs: Job[];
+  etag?: string | null;
   readAt: Date;
 }
 
@@ -49,13 +50,35 @@ export class JobStore {
       const closed = this.#closeMissing(read, now, emptyReads);
       this.#db
         .prepare(
-          `INSERT INTO boards (source, board, last_attempt_at, last_success_at, empty_reads)
-           VALUES (:source, :board, :now, :now, :emptyReads)
+          `INSERT INTO boards (source, board, last_attempt_at, last_success_at, empty_reads, etag)
+           VALUES (:source, :board, :now, :now, :emptyReads, :etag)
            ON CONFLICT DO UPDATE SET last_attempt_at = :now, last_success_at = :now, last_error = NULL,
-             failures = 0, empty_reads = :emptyReads`,
+             failures = 0, empty_reads = :emptyReads, etag = :etag`,
         )
-        .run({ source: read.source, board: read.board, now, emptyReads });
+        .run({ source: read.source, board: read.board, now, emptyReads, etag: read.etag ?? null });
       return { added, updated: read.jobs.length - added, closed };
+    });
+  }
+
+  /** The version of a board that was last saved, if its source marks versions. */
+  etagOf(source: string, board: string): string | null {
+    const row = this.#db.prepare('SELECT etag FROM boards WHERE source = ? AND board = ?').get(source, board);
+    return (row?.['etag'] as string | null | undefined) ?? null;
+  }
+
+  /** The source says nothing changed, so everything it lists is still open. */
+  confirmBoard(source: string, board: string, at: Date): void {
+    const now = at.toISOString();
+    transaction(this.#db, () => {
+      this.#db
+        .prepare('UPDATE jobs SET last_seen_at = ? WHERE source = ? AND board = ? AND closed_at IS NULL')
+        .run(now, source, board);
+      this.#db
+        .prepare(
+          `UPDATE boards SET last_attempt_at = :now, last_success_at = :now, last_error = NULL, failures = 0
+           WHERE source = :source AND board = :board`,
+        )
+        .run({ now, source, board });
     });
   }
 
@@ -92,6 +115,20 @@ export class JobStore {
       )
       .run();
     return Number(changes);
+  }
+
+  /**
+   * Give each employer one place at the top of the day before anyone gets a
+   * second, so that a company posting 200 jobs at once does not bury the rest.
+   */
+  shareTheDay(): void {
+    this.#db.exec(
+      `WITH ranked AS (
+         SELECT row, row_number() OVER (PARTITION BY company, listed_day ORDER BY listed_at DESC, row DESC) AS place
+         FROM jobs WHERE closed_at IS NULL AND duplicate = 0
+       )
+       UPDATE jobs SET turn = ranked.place FROM ranked WHERE ranked.row = jobs.row AND jobs.turn <> ranked.place`,
+    );
   }
 
   /** Close jobs whose source said they would be over by now. */

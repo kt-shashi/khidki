@@ -5,6 +5,11 @@ export class NotFoundError extends Error {
   override name = 'NotFoundError';
 }
 
+/** Nothing has changed since the version the caller already has. */
+export class NotModifiedError extends Error {
+  override name = 'NotModifiedError';
+}
+
 /** The site's robots.txt asks crawlers to stay away from this address. */
 export class DisallowedError extends Error {
   override name = 'DisallowedError';
@@ -33,7 +38,18 @@ export interface HttpClientOptions {
   sleep?: (ms: number) => Promise<void>;
 }
 
+export interface Answer {
+  body: string;
+  /** The server's mark for this version, to send back next time. */
+  etag: string | null;
+}
+
 const LONGEST_BACK_OFF_MS = 60_000;
+/** Some sites answer "too many requests" with a wait of zero. Never take them at their word. */
+const SHORTEST_BACK_OFF_MS = 5_000;
+const SLOWEST_INTERVAL_MS = 30_000;
+/** Share of the extra wait dropped after each good answer, so speed returns slowly. */
+const RECOVERY = 0.9;
 const LARGEST_BODY_BYTES = 60 * 1024 * 1024;
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -57,6 +73,8 @@ export class HttpClient {
   readonly #agentName: string;
   readonly #robots = new Map<string, Promise<RobotsRules>>();
   readonly #nextTurn = new Map<string, number>();
+  /** Extra wait for sites that have complained, on top of the usual interval. */
+  readonly #extraWait = new Map<string, number>();
 
   constructor(options: HttpClientOptions) {
     this.#options = {
@@ -76,12 +94,17 @@ export class HttpClient {
   }
 
   async getText(url: string): Promise<string> {
+    return (await this.get(url)).body;
+  }
+
+  /** Read an address. With the `etag` of an earlier answer, an unchanged page costs almost nothing. */
+  async get(url: string, { etag = null }: { etag?: string | null | undefined } = {}): Promise<Answer> {
     const { origin, pathname, search } = new URL(url);
     const rules = await this.#rulesFor(origin);
     if (!rules.allows(pathname + search)) {
       throw new DisallowedError(`robots.txt on ${new URL(url).host} does not allow ${pathname}`);
     }
-    return this.#request(url, rules.crawlDelay);
+    return this.#request(url, rules.crawlDelay, etag);
   }
 
   #rulesFor(origin: string): Promise<RobotsRules> {
@@ -95,7 +118,7 @@ export class HttpClient {
 
   async #fetchRules(origin: string): Promise<RobotsRules> {
     try {
-      return parseRobots(await this.#request(`${origin}/robots.txt`, null), this.#agentName);
+      return parseRobots((await this.#request(`${origin}/robots.txt`, null)).body, this.#agentName);
     } catch (error) {
       // RFC 9309: a missing file allows everything, an unreachable one allows nothing.
       const missing = error instanceof NotFoundError || (error instanceof HttpError && error.status < 500);
@@ -103,7 +126,7 @@ export class HttpClient {
     }
   }
 
-  async #request(url: string, crawlDelay: number | null): Promise<string> {
+  async #request(url: string, crawlDelay: number | null, etag: string | null = null): Promise<Answer> {
     const { fetch, retries, sleep, timeoutMs, userAgent } = this.#options;
     for (let attempt = 0; ; attempt++) {
       await this.#waitForTurn(url, crawlDelay);
@@ -113,35 +136,71 @@ export class HttpClient {
           headers: {
             'user-agent': userAgent,
             accept: 'application/json, text/xml, text/plain;q=0.9, */*;q=0.5',
+            ...(etag ? { 'if-none-match': etag } : {}),
           },
           signal: AbortSignal.timeout(timeoutMs),
         });
-        if (response.ok) return await readBody(response, url);
+        if (response.ok) {
+          this.#recover(url);
+          return { body: await readBody(response, url), etag: response.headers.get('etag') };
+        }
         await response.body?.cancel();
+        if (response.status === 304) {
+          this.#recover(url);
+          throw new NotModifiedError(`No change at ${url}`);
+        }
         if (response.status === 404 || response.status === 410) throw new NotFoundError(`Nothing at ${url}`);
         const busy = response.status === 429 || response.status >= 500;
+        if (busy) backOff = retryAfterMs(response.headers.get('retry-after'));
+        if (response.status === 429) this.#slowDown(url, backOff);
         if (!busy || attempt >= retries) throw new HttpError(response.status, url);
-        backOff = retryAfterMs(response.headers.get('retry-after'));
       } catch (error) {
-        if (error instanceof NotFoundError || error instanceof HttpError) throw error;
+        if (
+          error instanceof NotFoundError ||
+          error instanceof NotModifiedError ||
+          error instanceof HttpError
+        ) {
+          throw error;
+        }
         if (attempt >= retries) throw error;
       }
-      await sleep(Math.min(backOff ?? 2_000 * 2 ** attempt, LONGEST_BACK_OFF_MS));
+      const wait = Math.max(backOff ?? 0, SHORTEST_BACK_OFF_MS * 2 ** attempt);
+      await sleep(Math.min(wait, LONGEST_BACK_OFF_MS));
     }
+  }
+
+  /** The name a site's pace is kept under, and its usual interval. */
+  #paceOf(url: string): { site: string; interval: number } {
+    const { host } = new URL(url);
+    const { intervals, minIntervalMs } = this.#options;
+    const known = Object.keys(intervals).find((name) => host === name || host.endsWith(`.${name}`));
+    return { site: known ?? host, interval: known ? (intervals[known] ?? minIntervalMs) : minIntervalMs };
+  }
+
+  /** One complaint slows every later request to the site, and not only the one that was refused. */
+  #slowDown(url: string, backOff: number | null): void {
+    const { site, interval } = this.#paceOf(url);
+    const extra = Math.max((this.#extraWait.get(site) ?? 0) * 2, interval, 1_000);
+    this.#extraWait.set(site, Math.min(extra, SLOWEST_INTERVAL_MS));
+    const pause = Math.min(Math.max(backOff ?? 0, SHORTEST_BACK_OFF_MS), LONGEST_BACK_OFF_MS);
+    this.#nextTurn.set(site, Math.max(this.#nextTurn.get(site) ?? 0, Date.now() + pause));
+  }
+
+  #recover(url: string): void {
+    const { site } = this.#paceOf(url);
+    const extra = this.#extraWait.get(site);
+    if (extra) this.#extraWait.set(site, extra < 50 ? 0 : extra * RECOVERY);
   }
 
   /** Reserve the next free slot for this site, then wait for it. */
   async #waitForTurn(url: string, crawlDelay: number | null): Promise<void> {
-    const { host } = new URL(url);
-    const { intervals, minIntervalMs, sleep } = this.#options;
-    const site = Object.keys(intervals).find((name) => host === name || host.endsWith(`.${name}`));
-    const interval = Math.max(site ? (intervals[site] ?? 0) : minIntervalMs, (crawlDelay ?? 0) * 1000);
+    const { site, interval } = this.#paceOf(url);
+    const pace = Math.max(interval, (crawlDelay ?? 0) * 1000) + (this.#extraWait.get(site) ?? 0);
 
-    const key = site ?? host;
     const now = Date.now();
-    const turn = Math.max(now, this.#nextTurn.get(key) ?? 0);
-    this.#nextTurn.set(key, turn + interval);
-    if (turn > now) await sleep(turn - now);
+    const turn = Math.max(now, this.#nextTurn.get(site) ?? 0);
+    this.#nextTurn.set(site, turn + pace);
+    if (turn > now) await this.#options.sleep(turn - now);
   }
 }
 

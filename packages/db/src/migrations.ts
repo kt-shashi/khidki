@@ -44,11 +44,15 @@ export const MIGRATIONS: readonly string[] = [
     fingerprint      TEXT NOT NULL,
     -- 1 when a better source already lists the same role.
     duplicate        INTEGER NOT NULL DEFAULT 0 CHECK (duplicate IN (0, 1)),
-    -- The date the site sorts by.
-    listed_at        TEXT GENERATED ALWAYS AS (coalesce(posted_at, first_seen_at)) VIRTUAL
+    -- The job's place among those its employer listed on the same day, from 1.
+    turn             INTEGER NOT NULL DEFAULT 1,
+    -- The date the site sorts by, and that date on an Indian calendar.
+    listed_at        TEXT GENERATED ALWAYS AS (coalesce(posted_at, first_seen_at)) VIRTUAL,
+    listed_day       TEXT GENERATED ALWAYS AS (date(coalesce(posted_at, first_seen_at), '+330 minutes')) VIRTUAL
   ) STRICT;
 
-  CREATE INDEX jobs_open ON jobs (listed_at DESC) WHERE closed_at IS NULL AND duplicate = 0;
+  CREATE INDEX jobs_open ON jobs (listed_day DESC, turn, listed_at DESC, row DESC)
+    WHERE closed_at IS NULL AND duplicate = 0;
   CREATE INDEX jobs_by_board ON jobs (source, board);
   CREATE INDEX jobs_by_company ON jobs (company);
   CREATE INDEX jobs_by_fingerprint ON jobs (fingerprint);
@@ -73,6 +77,8 @@ export const MIGRATIONS: readonly string[] = [
     last_attempt_at  TEXT NOT NULL,
     last_success_at  TEXT,
     last_error       TEXT,
+    -- The source's mark for the version last saved, to ask whether anything changed.
+    etag             TEXT,
     failures         INTEGER NOT NULL DEFAULT 0,
     -- Reads in a row that returned nothing although jobs were open before.
     empty_reads      INTEGER NOT NULL DEFAULT 0,
