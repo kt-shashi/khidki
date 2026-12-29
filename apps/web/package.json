@@ -9,7 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc -p ."
+    "typegen": "next typegen",
+    "typecheck": "npm run typegen && tsc -p ."
   },
   "dependencies": {
     "@khidki/core": "*",
