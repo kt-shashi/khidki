@@ -1,7 +1,7 @@
 import type { Salary } from '@khidki/core';
 import { z } from 'zod';
 import type { Connector } from '../connector.ts';
-import { nameFromSlug, readEach, toIso, toWorkMode } from './parsing.ts';
+import { nameFromPage, nameFromSlug, readEach, toIso, toWorkMode } from './parsing.ts';
 
 const address = z
   .object({ postalAddress: z.object({ addressCountry: z.string().nullish() }).nullish() })
@@ -52,6 +52,10 @@ export const ashby: Connector = {
   source: 'ashby',
   coverage: 'complete',
   pace: { site: 'api.ashbyhq.com', intervalMs: 350 },
+
+  async findName(board, http) {
+    return nameFromPage(await http.getText(`https://jobs.ashbyhq.com/${encodeURIComponent(board)}`));
+  },
 
   async read({ board, company }, http) {
     const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board)}?includeCompensation=true`;
