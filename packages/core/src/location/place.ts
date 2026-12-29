@@ -1,4 +1,5 @@
 import type { Scope, WorkMode } from '../job.ts';
+import { isWorkAbroad } from './abroad.ts';
 import { CITIES, STATES, type City } from './cities.ts';
 import { meansAsiaPacific, meansWorldwide, namesForeignPlace } from './regions.ts';
 
@@ -112,6 +113,8 @@ export function placeJob(input: PlaceInput): Placement | null {
 
   if (indian.length > 0) {
     const workMode = input.workMode ?? inferMode(indian, input);
+    // Someone hired in India to work on site elsewhere would have to emigrate.
+    if (workMode !== 'remote' && isWorkAbroad(input.title, input.description)) return null;
     return { scope: workMode === 'remote' ? 'remote-india' : 'india', workMode, cities };
   }
 

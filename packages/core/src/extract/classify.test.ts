@@ -19,6 +19,10 @@ describe('readCategory', () => {
     ['Talent Acquisition Specialist', 'people'],
     ['Warehouse Supervisor', 'operations'],
     ['Legal Counsel', 'legal'],
+    ['Business Analyst', 'product'],
+    ['Telesales Executive - Gujarati', 'sales'],
+    ['Associate Director, Client Services', 'support'],
+    ["Founder's Office", 'operations'],
     ['Chef de Partie', 'other'],
   ])('files "%s" under %s', (title, category) => {
     expect(readCategory(title)).toBe(category);

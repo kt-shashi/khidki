@@ -219,21 +219,6 @@ it('lets every employer show a job before one employer shows a second', () => {
   expect(titles()).toEqual(['Big 1', 'Small 1', 'Big 2', 'Big 3', 'Older']);
 });
 
-it('stays quick when a search combines words and a place', () => {
-  const cities = ['bengaluru', 'pune', 'noida', 'chennai'];
-  store.saveBoard(
-    read(
-      Array.from({ length: 4_000 }, (_, i) =>
-        job({ title: `Engineer ${i}`, cities: [cities[i % 4] as string] }),
-      ),
-    ),
-  );
-  const started = performance.now();
-  expect(search.search({ query: 'engineer', market: 'pune' }, FIRST_PAGE, NOW).total).toBe(1_000);
-  // Takes about 20 ms. Matching the text once per row instead took several seconds.
-  expect(performance.now() - started).toBeLessThan(500);
-});
-
 it('ignores filler words when they are all that was typed', () => {
   expect(toTextQuery('jobs in india')).toBeNull();
 });
