@@ -63,6 +63,18 @@ describe('normalizeJob', () => {
     },
   );
 
+  it.each(['a', ' ', '1', '-', '5 years experience ', '₹1,00,000 - ', 'x(at)y(dot)'])(
+    'is not slowed down by 100 KB of "%s"',
+    (junk) => {
+      const long = junk.repeat(100_000 / junk.length);
+      const started = performance.now();
+      normalizeJob({ ...posting, descriptionHtml: long }, context);
+      normalizeJob({ ...posting, locations: [{ text: long }] }, context);
+      // Takes milliseconds. Without bounds on the patterns, some of these took half a minute.
+      expect(performance.now() - started).toBeLessThan(3_000);
+    },
+  );
+
   it('keeps ids stable and gives copies of one role the same fingerprint', () => {
     const read = (job: RawJob, from: typeof context) => {
       const result = normalizeJob(job, from);

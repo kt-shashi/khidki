@@ -17,6 +17,8 @@ const HIDDEN_TAGS = new Set(['script', 'style', 'template', 'noscript']);
 
 const BULLET = /^\s*(?:[•●▪◦‣·*]|[-–—](?=\s)|\d{1,2}[.)](?=\s))\s*/;
 const LONGEST_HEADING = 90;
+/** Real paragraphs are far shorter. This keeps junk, such as an image pasted as text, from slowing everything. */
+const LONGEST_BLOCK = 4_000;
 
 /** Collapse whitespace, and drop the invisible characters and stray "&amp;"s that editors leave behind. */
 export function tidy(text: string): string {
@@ -44,7 +46,7 @@ export function htmlToBlocks(html: string): Block[] {
   let hiddenDepth = 0;
 
   const flush = () => {
-    const text = tidy(buffer);
+    const text = tidy(buffer).slice(0, LONGEST_BLOCK);
     const allBold = boldLength > 0 && boldLength >= text.replace(/\s/g, '').length;
     buffer = '';
     boldLength = 0;

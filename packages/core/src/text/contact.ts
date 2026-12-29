@@ -1,5 +1,7 @@
-const EMAIL = /[\w.+-]+\s?(?:@|\(at\)|\[at\])\s?[\w-]+(?:\s?(?:\.|\(dot\)|\[dot\])\s?[a-z]{2,})+/i;
-const NUMBER_RUN = /\+?\d[\d\s().-]{8,}\d/g;
+/** Both patterns start at a boundary and have a longest length, so that no text can make them crawl. */
+const EMAIL =
+  /(?<![\w.+-])[\w.+-]{1,64}\s?(?:@|\(at\)|\[at\])\s?[\w-]+(?:\s?(?:\.|\(dot\)|\[dot\])\s?[a-z]{2,})+/i;
+const NUMBER_RUN = /(?<![\d(.-])\+?\d[\d\s().-]{8,20}\d(?!\d)/g;
 
 /**
  * True when text holds an email address or a phone number.
