@@ -27,6 +27,7 @@ describe('htmlToBlocks', () => {
 
   it('drops scripts and decodes entities', () => {
     expect(htmlToBlocks('<p>R&amp;D</p><script>alert(1)</script>')).toEqual([{ kind: 'text', text: 'R&D' }]);
+    expect(htmlToBlocks('<p>Filing &amp;amp; tax</p>')).toEqual([{ kind: 'text', text: 'Filing & tax' }]);
   });
 });
 
@@ -65,6 +66,7 @@ it.each([
   ['Rubrik Job Board', 'Rubrik'],
   ['LILT (Production)', 'LILT'],
   ['Acme | Careers', 'Acme'],
+  ['Walmart - Internal', 'Walmart'],
   ['Jobs', 'Jobs'],
   ['Cashfree Payments India Private Limited', 'Cashfree Payments India'],
   ['Plane Software, Inc.', 'Plane Software'],

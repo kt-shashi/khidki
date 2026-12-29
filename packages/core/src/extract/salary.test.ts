@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readRupeeSalary } from './salary.ts';
+import { isPlausibleSalary, readRupeeSalary } from './salary.ts';
 
 const year = (min: number | null, max: number | null) => ({ min, max, currency: 'INR', period: 'year' });
 const month = (min: number, max: number | null) => ({ min, max, currency: 'INR', period: 'month' });
@@ -26,4 +26,16 @@ it.each([
   'Pay careful attention to 3 lakh rows of data and 90 crore events',
 ])('ignores "%s"', (text) => {
   expect(readRupeeSalary(text)).toBeNull();
+});
+
+it('refuses figures typed only to fill a field', () => {
+  const pay = (min: number, max: number, currency = 'INR', period: 'year' | 'month' | 'hour' = 'year') =>
+    isPlausibleSalary({ min, max, currency, period });
+  expect(pay(1, 1)).toBe(false);
+  expect(pay(8, 10)).toBe(false);
+  expect(pay(832_544, 971_301, 'INR', 'month')).toBe(false);
+  expect(pay(100_000, 999_999, 'USD')).toBe(false);
+  expect(pay(1_200_000, 2_400_000)).toBe(true);
+  expect(pay(70_000, 95_000, 'USD')).toBe(true);
+  expect(pay(20, 60, 'USD', 'hour')).toBe(true);
 });
