@@ -7,7 +7,8 @@ import { readSkills } from './extract/skills.ts';
 import { jobFingerprint, jobId } from './identity.ts';
 import { rawJobSchema, type Job, type RawJob } from './job.ts';
 import { placeJob } from './location/place.ts';
-import { blocksToText, htmlToBlocks, tidy } from './text/html.ts';
+import { cleanCompany } from './text/company.ts';
+import { blocksToText, htmlToBlocks } from './text/html.ts';
 import { cleanTitle } from './text/title.ts';
 
 export interface NormalizeContext {
@@ -31,7 +32,7 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
   }
   const raw = parsed.data;
   const title = cleanTitle(raw.title);
-  const company = tidy(raw.company);
+  const company = cleanCompany(raw.company);
 
   const blocks = htmlToBlocks(raw.descriptionHtml);
   const description = blocksToText(blocks);
