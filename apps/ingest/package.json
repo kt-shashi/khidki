@@ -1,0 +1,17 @@
+{
+  "name": "@khidki/ingest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command-line worker that reads job feeds and fills the database.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@khidki/core": "*",
+    "@khidki/db": "*",
+    "@khidki/sources": "*",
+    "zod": "^4.6.7"
+  }
+}

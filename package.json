@@ -1,0 +1,42 @@
+{
+  "name": "khidki",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An open-source window onto every job in India, and every remote job India can do.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @khidki/web",
+    "build": "npm run build --workspace @khidki/web",
+    "start": "npm run start --workspace @khidki/web",
+    "ingest": "node --disable-warning=ExperimentalWarning apps/ingest/src/cli.ts",
+    "discover": "node --disable-warning=ExperimentalWarning apps/ingest/src/discover-cli.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@next/eslint-plugin-next": "^16.5.3",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
