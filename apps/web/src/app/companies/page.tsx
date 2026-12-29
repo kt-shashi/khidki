@@ -34,12 +34,12 @@ export default function CompaniesPage() {
       <PageIntro title="Companies">
         <p>{plural(companies.length, 'employer')} with a job open now. The number is how many.</p>
       </PageIntro>
-      <nav aria-label="Letters" className="-mx-1.5 mb-12 flex flex-wrap text-soft">
+      <nav aria-label="Letters" className="-mx-2 mb-12 flex flex-wrap text-soft">
         {groups.map(([letter]) => (
           <a
             key={letter}
             href={`#${letterId(letter)}`}
-            className="px-1.5 py-1 transition-colors hover:text-ink"
+            className="min-w-7 py-1 text-center transition-colors hover:text-ink"
           >
             {letter}
           </a>
