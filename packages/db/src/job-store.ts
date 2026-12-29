@@ -1,11 +1,9 @@
-import { companyKey, findCity, marketName, marketOf, slugify, type Job } from '@khidki/core';
+import { companyKey, findCity, findSource, marketName, marketOf, slugify, type Job } from '@khidki/core';
 import { transaction, type Database } from './connection.ts';
 
 export interface BoardRead {
   source: string;
   board: string;
-  /** True when postings come from the employer's own hiring system. */
-  direct: boolean;
   /**
    * `complete` feeds list every open job, so a missing job has closed.
    * `recent` feeds list only the newest, so a missing job has just scrolled off.
@@ -44,7 +42,8 @@ export class JobStore {
     return transaction(this.#db, () => {
       const now = read.readAt.toISOString();
       let added = 0;
-      for (const job of read.jobs) if (this.#saveJob(job, read.direct, now)) added++;
+      const direct = findSource(read.source)?.kind === 'employer';
+      for (const job of read.jobs) if (this.#saveJob(job, direct, now)) added++;
 
       const emptyReads = this.#countEmptyRead(read);
       const closed = this.#closeMissing(read, now, emptyReads);
@@ -119,10 +118,18 @@ export class JobStore {
     );
   }
 
+  removeSource(source: string): number {
+    return transaction(this.#db, () => {
+      this.#db.prepare('DELETE FROM boards WHERE source = ?').run(source);
+      return this.#deleteWhere('source = ?', source);
+    });
+  }
+
+  /** Capitals are ignored: a request naming "Acme" must also remove "acme". */
   removeBoard(source: string, board: string): number {
     return transaction(this.#db, () => {
-      this.#db.prepare('DELETE FROM boards WHERE source = ? AND board = ?').run(source, board);
-      return this.#deleteWhere('source = ? AND board = ?', source, board);
+      this.#db.prepare('DELETE FROM boards WHERE source = ? AND board = ? COLLATE NOCASE').run(source, board);
+      return this.#deleteWhere('source = ? AND board = ? COLLATE NOCASE', source, board);
     });
   }
 

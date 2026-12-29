@@ -1,7 +1,7 @@
 import type { Salary } from '@khidki/core';
 import { z } from 'zod';
 import type { Connector } from '../connector.ts';
-import { nameFromSlug, readEach, toIso, toWorkMode } from './parsing.ts';
+import { nameFromPage, nameFromSlug, readEach, toIso, toWorkMode } from './parsing.ts';
 
 const jobSchema = z.object({
   id: z.string(),
@@ -55,6 +55,10 @@ export const lever: Connector = {
   source: 'lever',
   coverage: 'complete',
   pace: { site: 'api.lever.co', intervalMs: 1_000 },
+
+  async findName(board, http) {
+    return nameFromPage(await http.getText(`https://jobs.lever.co/${encodeURIComponent(board)}`));
+  },
 
   async read({ board, company }, http) {
     const url = `https://api.lever.co/v0/postings/${encodeURIComponent(board)}?mode=json`;
