@@ -162,6 +162,16 @@ export class JobStore {
     });
   }
 
+  /** Drop the boards of a source that are no longer on the list, with their jobs. */
+  retireBoards(source: string, listed: string[]): number {
+    const names = JSON.stringify(listed);
+    return transaction(this.#db, () => {
+      const unlisted = 'source = ? AND board NOT IN (SELECT value FROM json_each(?))';
+      this.#db.prepare(`DELETE FROM boards WHERE ${unlisted}`).run(source, names);
+      return this.#deleteWhere(unlisted, source, names);
+    });
+  }
+
   /** Capitals are ignored: a request naming "Acme" must also remove "acme". */
   removeBoard(source: string, board: string): number {
     return transaction(this.#db, () => {
