@@ -88,12 +88,16 @@ describe('remote jobs outside India', () => {
     expect(place(location)).toMatchObject({ scope, workMode: 'remote', cities: [] });
   });
 
-  it.each(['Remote', 'Remote - US', 'Remote, Europe', 'Anywhere in the United States', 'Remote (LATAM)'])(
-    'rejects %s, which never says India may apply',
-    (location) => {
-      expect(place(location)).toBeNull();
-    },
-  );
+  it.each([
+    'Remote',
+    'Remote - US',
+    'Remote, Europe',
+    'Anywhere in the United States',
+    'Remote (LATAM)',
+    'APAC - Singapore - Remote',
+  ])('rejects %s, which never says India may apply', (location) => {
+    expect(place(location)).toBeNull();
+  });
 
   it.each([
     'You must be based in the United States.',

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cleanCompany } from './company.ts';
 import { hasContactDetails } from './contact.ts';
 import { htmlToBlocks } from './html.ts';
 import { slugify } from './slug.ts';
@@ -58,6 +59,16 @@ describe('cleanTitle', () => {
     'SAP S/4HANA Consultant',
     'Trainee - Batch of 2027',
   ])('leaves "%s" as it is', (title) => expect(cleanTitle(title)).toBe(title));
+});
+
+it.each([
+  ['Rubrik Job Board', 'Rubrik'],
+  ['LILT (Production)', 'LILT'],
+  ['Acme | Careers', 'Acme'],
+  ['Jobs', 'Jobs'],
+  ['Production Resource Group', 'Production Resource Group'],
+])('names the employer behind "%s"', (name, expected) => {
+  expect(cleanCompany(name)).toBe(expected);
 });
 
 it('makes readable slugs', () => {

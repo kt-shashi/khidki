@@ -47,16 +47,21 @@ const CITIES = [
   'kathmandu',
 ];
 
-const words = [...COUNTRIES, ...REGIONS, ...US_STATES, ...CITIES]
-  .sort((a, b) => b.length - a.length)
-  .join('|');
+/** Match any of the words, as whole words, in any script. */
+function anyOf(words: string[]): RegExp {
+  const longestFirst = words.toSorted((a, b) => b.length - a.length).join('|');
+  return new RegExp(`(?<![\\p{L}])(?:${longestFirst})(?![\\p{L}])`, 'iu');
+}
 
+const COUNTRY_OR_CITY = anyOf([...COUNTRIES, ...US_STATES, ...CITIES]);
+const REGION = anyOf(REGIONS);
 /** Abbreviations are matched in capitals only, so "us" the pronoun is left alone. */
 const ABBREVIATION = /\b(?:USA?|UK|UAE|KSA|CET|CEST|GMT|EST|EDT|PST|PDT|CST|MST)\b|\bU\.S\.(?:A\.)?|\bU\.K\./;
-const NAME = new RegExp(`(?<![\\p{L}])(?:${words})(?![\\p{L}])`, 'iu');
+
+const namesForeignCountry = (text: string) => COUNTRY_OR_CITY.test(text) || ABBREVIATION.test(text);
 
 export function namesForeignPlace(text: string): boolean {
-  return NAME.test(text) || ABBREVIATION.test(text);
+  return namesForeignCountry(text) || REGION.test(text);
 }
 
 const WORLDWIDE =
@@ -68,6 +73,7 @@ export function meansWorldwide(text: string): boolean {
   return WORLDWIDE.test(text) && !namesForeignPlace(text);
 }
 
+/** True for "APAC", false for "APAC - Singapore", where the country narrows the region. */
 export function meansAsiaPacific(text: string): boolean {
-  return APAC.test(text);
+  return APAC.test(text) && !namesForeignCountry(text);
 }
