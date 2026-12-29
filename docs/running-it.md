@@ -9,12 +9,12 @@ Any machine with a disk and [Node.js](https://nodejs.org) 22.18 or newer will do
 ```bash
 npm ci
 cp .env.example .env    # then fill it in
-npm run ingest          # the first read takes about 40 minutes
+npm run ingest          # reads every source, in about ten minutes
 npm run build
 ```
 
-The first read is slow on purpose. Lever asks for one request a second, and Workable objects to anything faster than about one
-every five seconds. Later reads are lighter, because most feeds answer that nothing has changed.
+It is slow on purpose. Lever asks for one request a second, and Workable objects to much more than one every five seconds.
+Later reads ask only for changes: on a second read, 295 of 296 Ashby boards answered "nothing new" in a few bytes.
 
 ## Keeping it going
 
