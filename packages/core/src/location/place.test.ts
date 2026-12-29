@@ -50,6 +50,18 @@ describe('jobs located in India', () => {
     expect(at('IN')).toMatchObject({ scope: 'india', cities: ['hyderabad'] });
     expect(at('PK')).toBeNull();
   });
+
+  it('trusts the label when it contradicts the address behind it', () => {
+    const labelled = (text: string) =>
+      placeJob({
+        title: 'Engineer',
+        locations: [{ text, country: 'India' }],
+        remoteRegions: [],
+        description: '',
+      });
+    expect(labelled('Santa Clara')).toBeNull();
+    expect(labelled('Head office')).toMatchObject({ scope: 'india' });
+  });
 });
 
 describe('work mode', () => {
