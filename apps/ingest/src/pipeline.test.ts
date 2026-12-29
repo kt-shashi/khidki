@@ -111,6 +111,27 @@ describe('ingest', () => {
   });
 });
 
+it('drops the jobs of a board that has left the list, unless only some boards are read', async () => {
+  const { db, titles } = setUp();
+  const old: Board = { source: 'greenhouse', board: 'old' };
+  const answers = { 'greenhouse/acme': [posting('1')], 'greenhouse/old': [posting('2')] };
+  const read = (boards: Board[], retire: boolean) =>
+    ingest({
+      boards,
+      connectors: pretend(answers),
+      http,
+      store: new JobStore(db),
+      optOuts: new OptOutList(NOBODY),
+      retire,
+      now: () => NOW,
+    });
+  await read([acme, old], true);
+  await read([acme], false);
+  expect(titles()).toEqual(['Engineer 1', 'Engineer 2']);
+  await read([acme], true);
+  expect(titles()).toEqual(['Engineer 1']);
+});
+
 describe('opting out', () => {
   const answers = {
     'greenhouse/acme': [posting('1'), posting('2')],

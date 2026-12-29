@@ -30,6 +30,8 @@ export interface PipelineOptions {
   optOuts: OptOutList;
   /** Read every feed in full, even those that have not changed. */
   fresh?: boolean;
+  /** `boards` holds all there are for each source it names, so any other board of theirs is dropped. */
+  retire?: boolean;
   now?: () => Date;
   onBoard?: (outcome: BoardOutcome) => void;
 }
@@ -119,6 +121,14 @@ export async function ingest(options: PipelineOptions): Promise<BoardOutcome[]> 
 
   const wanted = options.boards.filter((board) => !optOuts.coversBoard(board));
   const bySource = Map.groupBy(wanted, (board) => board.source);
+  if (options.retire) {
+    for (const [source, boards] of bySource) {
+      store.retireBoards(
+        source,
+        boards.map(({ board }) => board),
+      );
+    }
+  }
   await Promise.all(
     [...bySource.values()].map((boards) => eachWithLimit(boards, LANES_PER_SOURCE, readBoard)),
   );

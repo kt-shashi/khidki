@@ -62,6 +62,7 @@ async function runOnce(config: Config, { source, board, fresh }: RunOptions): Pr
       store: new JobStore(db),
       optOuts: new OptOutList(loadOptOuts(config.dataDirectory)),
       fresh: fresh ?? false,
+      retire: board === undefined,
       onBoard: () => {
         done++;
         if (done % 50 === 0) console.log(`${done} of ${boards.length} boards read`);
