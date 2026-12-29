@@ -33,6 +33,9 @@ const wordmark = localFont({
   adjustFontFallback: false,
 });
 
+/** Pages without live data are still redrawn now and then, so the window light keeps the time everywhere. */
+export const revalidate = 1800;
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name}: India's openings, in one window`, template: `%s · ${site.name}` },

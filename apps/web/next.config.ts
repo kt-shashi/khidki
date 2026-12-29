@@ -1,8 +1,14 @@
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+// The worker and the site share one .env at the repository root. Next.js would
+// only look beside this file.
+const settings = resolve(root, '.env');
+if (existsSync(settings)) process.loadEnvFile(settings);
 
 const config: NextConfig = {
   // The workspace packages ship TypeScript, so the bundler has to see the whole repository.
