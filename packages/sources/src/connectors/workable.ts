@@ -32,15 +32,16 @@ const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).
 export const workable: Connector = {
   source: 'workable',
   coverage: 'complete',
-  pace: { site: 'apply.workable.com', intervalMs: 1_500 },
+  pace: { site: 'apply.workable.com', intervalMs: 5_000 },
 
-  async read({ board, company }, http, { brief = false } = {}) {
+  async read({ board, company }, http, { brief = false, etag } = {}) {
     const url = `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(board)}`;
+    const answer = await http.get(brief ? url : `${url}?details=true`, { etag });
     const account = z
       .object({ name: z.string().nullish(), jobs: z.array(z.unknown()) })
-      .parse(await http.getJson(brief ? url : `${url}?details=true`));
+      .parse(JSON.parse(answer.body));
 
-    return readEach(account.jobs, jobSchema, (job) => ({
+    const feed = readEach(account.jobs, jobSchema, (job) => ({
       externalId: job.shortcode,
       title: job.title,
       company: company ?? account.name ?? nameFromSlug(board),
@@ -55,5 +56,6 @@ export const workable: Connector = {
       descriptionHtml: job.description ?? '',
       postedAt: toIso(job.published_on),
     }));
+    return { ...feed, etag: answer.etag };
   },
 };
