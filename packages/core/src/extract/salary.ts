@@ -36,14 +36,20 @@ function readPeriod(context: string, amount: number): SalaryPeriod {
   return amount < 1.5 * LAKH ? 'month' : 'year';
 }
 
-/** Keep a figure only when it could be a real salary in India. */
-function plausible(salary: Salary): boolean {
+/**
+ * Could this be someone's real pay? Employers type "1" to get past a required
+ * field, and "8" when they mean lakhs. Showing nothing beats showing nonsense.
+ */
+export function isPlausibleSalary(salary: Salary): boolean {
   const low = salary.min ?? salary.max ?? 0;
   const high = salary.max ?? low;
-  if (high < low || high > low * 10) return false;
-  if (salary.period === 'year') return low >= LAKH && high <= 10 * CRORE;
-  if (salary.period === 'month') return low >= 3_000 && high <= 20 * LAKH;
-  return low >= 50 && high <= 20_000;
+  if (high < low || high > low * 6) return false;
+  if (salary.currency === 'INR') {
+    if (salary.period === 'year') return low >= LAKH && high <= 10 * CRORE;
+    if (salary.period === 'month') return low >= 3_000 && high <= 6 * LAKH;
+    return low >= 50 && high <= 20_000;
+  }
+  return low >= { year: 1_000, month: 100, hour: 1 }[salary.period];
 }
 
 function toSalary(match: RegExpExecArray, line: string, period: SalaryPeriod): Salary | null {
@@ -64,7 +70,7 @@ function toSalary(match: RegExpExecArray, line: string, period: SalaryPeriod): S
     currency: 'INR',
     period,
   };
-  return plausible(salary) ? salary : null;
+  return isPlausibleSalary(salary) ? salary : null;
 }
 
 /**
