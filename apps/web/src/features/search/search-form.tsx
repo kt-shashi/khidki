@@ -70,7 +70,6 @@ export function SearchForm({ query, place, choices, children }: SearchFormProps)
         event.preventDefault();
         search();
       }}
-      className="group/search"
     >
       <div className="flex flex-wrap items-center rounded-[14px] border border-line bg-field p-1.5 shadow-lift transition-colors focus-within:border-soft sm:flex-nowrap">
         <div className="relative w-full sm:w-auto sm:flex-1">
@@ -111,7 +110,7 @@ export function SearchForm({ query, place, choices, children }: SearchFormProps)
         </label>
         <button
           type="submit"
-          className="h-11 rounded-[9px] bg-ink px-6 font-[560] text-wall transition-opacity hover:opacity-85"
+          className={`h-11 rounded-[9px] bg-ink px-6 font-[560] text-wall transition-opacity hover:opacity-85 ${pending ? 'animate-pulse' : ''}`}
         >
           Search
         </button>

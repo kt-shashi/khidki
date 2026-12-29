@@ -2,6 +2,7 @@ import { CATEGORIES, LEVELS, WORK_MODES, marketName } from '@khidki/core';
 import type { JobFilters } from '@khidki/db';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { WindowLight } from '@/components/window-light';
 import { JobList } from '@/features/jobs/job-list';
 import { describeSearch } from '@/features/search/describe';
@@ -91,6 +92,8 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
   const { filters, page } = parseSearch(await searchParams);
   const { search, directory } = data();
   const { jobs, total } = search.search(filters, { number: page, size: PAGE_SIZE }, now);
+  // An old link to page 12 of a list that has shrunk since.
+  if (jobs.length === 0 && total > 0) redirect(searchHref(filters));
   const filtered = isFiltered(filters);
   const stats = directory.stats(now);
 
