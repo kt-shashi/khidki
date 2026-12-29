@@ -10,17 +10,25 @@ describe('readExperience', () => {
     ['8+ years of overall experience.\n3+ years of experience leading teams', 8, null],
     ['0-1 years of experience', 0, 1],
   ])('reads "%s"', (text, minYears, maxYears) => {
-    expect(readExperience(text)).toEqual({ minYears, maxYears });
+    expect(readExperience(text, 'Engineer')).toEqual({ minYears, maxYears });
   });
 
   it.each([
     'Our company has 25 years of experience serving banks.',
     'Founded 10 years ago, we now work with 400 brands.',
     'A 4 year degree in engineering',
+    'A trusted partner to the public sector with over 25 years of experience',
+    '20+ years of experience in networking',
     'You will love it here.',
   ])('ignores "%s"', (text) => {
-    expect(readExperience(text)).toEqual({ minYears: null, maxYears: null });
+    expect(readExperience(text, 'Engineer')).toEqual({ minYears: null, maxYears: null });
   });
+});
+
+it('believes high demands of leaders only', () => {
+  const text = '20+ years of experience in chip design';
+  expect(readExperience(text, 'Verification Director').minYears).toBe(20);
+  expect(readExperience(text, 'Support Technician').minYears).toBeNull();
 });
 
 describe('readLevel', () => {

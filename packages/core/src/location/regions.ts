@@ -58,10 +58,11 @@ const REGION = anyOf(REGIONS);
 /** Abbreviations are matched in capitals only, so "us" the pronoun is left alone. */
 const ABBREVIATION = /\b(?:USA?|UK|UAE|KSA|CET|CEST|GMT|EST|EDT|PST|PDT|CST|MST)\b|\bU\.S\.(?:A\.)?|\bU\.K\./;
 
-const namesForeignCountry = (text: string) => COUNTRY_OR_CITY.test(text) || ABBREVIATION.test(text);
+/** Names a country or city outside India in full. Abbreviations are too often a market or a time zone. */
+export const namesForeignCountry = (text: string) => COUNTRY_OR_CITY.test(text);
 
 export function namesForeignPlace(text: string): boolean {
-  return namesForeignCountry(text) || REGION.test(text);
+  return namesForeignCountry(text) || ABBREVIATION.test(text) || REGION.test(text);
 }
 
 const WORLDWIDE =
@@ -75,5 +76,5 @@ export function meansWorldwide(text: string): boolean {
 
 /** True for "APAC", false for "APAC - Singapore", where the country narrows the region. */
 export function meansAsiaPacific(text: string): boolean {
-  return APAC.test(text) && !namesForeignCountry(text);
+  return APAC.test(text) && !namesForeignCountry(text) && !ABBREVIATION.test(text);
 }

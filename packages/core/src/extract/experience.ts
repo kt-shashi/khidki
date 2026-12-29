@@ -11,10 +11,23 @@ const MINIMUM = new RegExp(String.raw`(\d{1,2})\s*(?:\+|plus|or more)?\s*${YEARS
 
 /** "Our 20 years of experience" describes the company, not the candidate. */
 const ABOUT_COMPANY =
-  /\b(?:our|we have|we've|founded|company|over the (?:past|last)|for (?:over|more than)|history)\b/i;
+  /\b(?:our|we have|we've|founded|company|over the (?:past|last)|for (?:over|more than)|history|partner to|provider of|trusted|leading|combined|heritage)\b/i;
 const ABOUT_CANDIDATE =
   /\b(?:experience|exp|experienced|expertise|background|working|hands-on|track record)\b/i;
-const MOST_YEARS = 25;
+/** Few jobs ask for more. Beyond this a figure usually describes the employer. */
+const MOST_YEARS = 15;
+const MOST_YEARS_FOR_LEADERS = 25;
+
+const INTERN = /\b(?:intern|interns|internship|trainee|apprentice(?:ship)?)\b/i;
+const FRESHER = /\b(?:fresher|freshers|graduate|new grad|entry[- ]level|campus|associate trainee)\b/i;
+const LEAD =
+  /\b(?:lead|staff|principal|distinguished|architect|head|director|vp|vice president|chief|manager|avp|svp|gm)\b/i;
+const SENIOR = /\b(?:senior|sr\.?|specialist ii+|iii|iv)(?=\s|,|$|\))/i;
+/** "Account manager" and similar titles name a craft, not a seniority. */
+const MANAGER_IN_NAME_ONLY =
+  /\b(?:account|product|program|project|community|social media|office|relationship|customer success|key account|area sales|sales|territory|success|content|campaign)\s+manager\b/i;
+
+const isLeadTitle = (title: string) => LEAD.test(title.replace(MANAGER_IN_NAME_ONLY, ''));
 
 function sentenceAround(text: string, index: number, length: number): string {
   const start = Math.max(text.lastIndexOf('\n', index), text.lastIndexOf('. ', index)) + 1;
@@ -26,13 +39,14 @@ function sentenceAround(text: string, index: number, length: number): string {
  * Read the years of experience a posting asks for. When several figures appear
  * ("5+ years overall, 2+ in Go") the largest minimum is the real bar.
  */
-export function readExperience(text: string): Experience {
+export function readExperience(text: string, title: string): Experience {
+  const most = isLeadTitle(title) ? MOST_YEARS_FOR_LEADERS : MOST_YEARS;
   const found: { min: number; max: number | null }[] = [];
 
   const consider = (match: RegExpMatchArray, min: number, max: number | null) => {
     const sentence = sentenceAround(text, match.index ?? 0, match[0].length);
     if (!ABOUT_CANDIDATE.test(sentence) || ABOUT_COMPANY.test(sentence)) return;
-    if (min > MOST_YEARS || (max !== null && (max > MOST_YEARS || max < min))) return;
+    if (min > most || (max !== null && (max > most || max < min))) return;
     found.push({ min, max });
   };
 
@@ -48,15 +62,6 @@ export function readExperience(text: string): Experience {
   return { minYears: bar?.min ?? null, maxYears: bar?.max ?? null };
 }
 
-const INTERN = /\b(?:intern|interns|internship|trainee|apprentice(?:ship)?)\b/i;
-const FRESHER = /\b(?:fresher|freshers|graduate|new grad|entry[- ]level|campus|associate trainee)\b/i;
-const LEAD =
-  /\b(?:lead|staff|principal|distinguished|architect|head|director|vp|vice president|chief|manager|avp|svp|gm)\b/i;
-const SENIOR = /\b(?:senior|sr\.?|specialist ii+|iii|iv)(?=\s|,|$|\))/i;
-/** "Account manager" and similar titles name a craft, not a seniority. */
-const MANAGER_IN_NAME_ONLY =
-  /\b(?:account|product|program|project|community|social media|office|relationship|customer success|key account|area sales|sales|territory|success|content|campaign)\s+manager\b/i;
-
 /** The seniority band used by the experience filter. Stated years win over the title. */
 export function readLevel(
   title: string,
@@ -70,7 +75,7 @@ export function readLevel(
     return experience.minYears <= 7 ? 'senior' : 'lead';
   }
   if (FRESHER.test(title)) return 'fresher';
-  if (LEAD.test(title.replace(MANAGER_IN_NAME_ONLY, ''))) return 'lead';
+  if (isLeadTitle(title)) return 'lead';
   if (SENIOR.test(title)) return 'senior';
   return null;
 }

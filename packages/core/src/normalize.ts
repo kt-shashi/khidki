@@ -2,7 +2,7 @@ import { readCategory } from './extract/category.ts';
 import { readEmploymentType } from './extract/employment.ts';
 import { readExperience, readLevel } from './extract/experience.ts';
 import { DEFAULT_LIMITS, readHighlights, type ExcerptLimits } from './extract/highlights.ts';
-import { readRupeeSalary } from './extract/salary.ts';
+import { isPlausibleSalary, readRupeeSalary } from './extract/salary.ts';
 import { readSkills } from './extract/skills.ts';
 import { jobFingerprint, jobId } from './identity.ts';
 import { rawJobSchema, type Job, type RawJob } from './job.ts';
@@ -50,7 +50,8 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
   if (!placement) return { ok: false, reason: 'outside-india' };
 
   const employmentType = readEmploymentType(raw.employmentType, title);
-  const experience = readExperience(description);
+  const experience = readExperience(description, title);
+  const statedSalary = raw.salary && isPlausibleSalary(raw.salary) ? raw.salary : null;
 
   return {
     ok: true,
@@ -68,7 +69,7 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
       level: readLevel(title, employmentType, experience),
       ...experience,
       employmentType,
-      salary: raw.salary ?? readRupeeSalary(description),
+      salary: statedSalary ?? readRupeeSalary(description),
       skills: readSkills(title, description),
       highlights: readHighlights(blocks, company, context.excerpt ?? DEFAULT_LIMITS),
       postedAt: toUtc(raw.postedAt),

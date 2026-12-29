@@ -108,6 +108,13 @@ describe('remote jobs outside India', () => {
     expect(place('Remote - Worldwide', { description })).toBeNull();
   });
 
+  it('rejects a job in one country that an employer filed under a wider region', () => {
+    expect(place('Remote - APAC', { title: 'Enterprise Account Executive, Japan' })).toBeNull();
+    expect(place('Remote - APAC', { title: 'Engineer (US time zone)' })).toMatchObject({
+      scope: 'remote-apac',
+    });
+  });
+
   it('reads the regions a job board lists in its own field', () => {
     const remote = { workMode: 'remote' as const, locations: [] };
     expect(place('', { ...remote, remoteRegions: ['India', 'Brazil'] })).toMatchObject({

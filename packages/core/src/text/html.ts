@@ -1,3 +1,4 @@
+import { decodeHTML } from 'entities';
 import { Parser } from 'htmlparser2';
 
 export interface Block {
@@ -17,9 +18,9 @@ const HIDDEN_TAGS = new Set(['script', 'style', 'template', 'noscript']);
 const BULLET = /^\s*(?:[•●▪◦‣·*]|[-–—](?=\s)|\d{1,2}[.)](?=\s))\s*/;
 const LONGEST_HEADING = 90;
 
-/** Collapse whitespace and drop invisible characters that editors leave behind. */
+/** Collapse whitespace, and drop the invisible characters and stray "&amp;"s that editors leave behind. */
 export function tidy(text: string): string {
-  return text
+  return decodeHTML(text)
     .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim();

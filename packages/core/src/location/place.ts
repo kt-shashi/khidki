@@ -1,7 +1,7 @@
 import type { Scope, WorkMode } from '../job.ts';
 import { isWorkAbroad } from './abroad.ts';
 import { CITIES, STATES, type City } from './cities.ts';
-import { meansAsiaPacific, meansWorldwide, namesForeignPlace } from './regions.ts';
+import { meansAsiaPacific, meansWorldwide, namesForeignCountry, namesForeignPlace } from './regions.ts';
 
 export interface PlaceInput {
   title: string;
@@ -126,7 +126,7 @@ export function placeJob(input: PlaceInput): Placement | null {
   if (input.remoteRegions.some((region) => INDIA.test(region)) || INDIA.test(input.title)) {
     return remote('remote-india');
   }
-  if (limitsResidence(input.description)) return null;
+  if (limitsResidence(input.description) || namesForeignCountry(input.title)) return null;
   if (regions.some(meansAsiaPacific)) return remote('remote-apac');
   if (regions.some(meansWorldwide)) return remote('remote-worldwide');
 
