@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Board } from '../connector.ts';
 import { HttpClient } from '../http/client.ts';
 import { CONNECTORS } from './index.ts';
-import { nameFromSlug, toIso, toWorkMode } from './parsing.ts';
+import { nameFromPage, nameFromSlug, toIso, toWorkMode } from './parsing.ts';
 
 /** Answers each address with the given body, in the shape the real source uses. */
 function pretendInternet(pages: Record<string, unknown>) {
@@ -275,6 +275,8 @@ describe('job boards', () => {
 
 it('understands the small differences between sources', () => {
   expect(nameFromSlug('acme-ai')).toBe('Acme AI');
+  expect(nameFromPage('<title>Tom &amp; Co Jobs</title>')).toBe('Tom & Co');
+  expect(nameFromPage('<p>No title</p>')).toBeNull();
   expect(toIso(1_795_675_777)).toBe(toIso(1_795_675_777_000));
   expect(toIso('not a date')).toBeNull();
   expect(['On-site', 'OnSite', 'In office', 'Fully remote', 'unspecified'].map(toWorkMode)).toEqual([

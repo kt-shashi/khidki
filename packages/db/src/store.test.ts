@@ -40,7 +40,6 @@ const job = (overrides: Partial<Job> = {}): Job => {
 const read = (jobs: Job[], overrides: Partial<BoardRead> = {}): BoardRead => ({
   source: 'greenhouse',
   board: 'acme',
-  direct: true,
   coverage: 'complete',
   feedSize: jobs.length,
   jobs,
@@ -117,8 +116,8 @@ describe('saving a board', () => {
 
 describe('duplicates', () => {
   it("lists the employer's own posting and hides the copy on a job board", () => {
-    const copy = { source: 'feed', board: 'all', fingerprint: 'same', title: 'Copy' };
-    store.saveBoard(read([job(copy)], { source: 'feed', board: 'all', direct: false }));
+    const copy = { source: 'jobicy', board: 'all', fingerprint: 'same', title: 'Copy' };
+    store.saveBoard(read([job(copy)], { source: 'jobicy', board: 'all' }));
     store.saveBoard(read([job({ fingerprint: 'same', title: 'Original' })]));
     store.markDuplicates();
     expect(titles()).toEqual(['Original']);
