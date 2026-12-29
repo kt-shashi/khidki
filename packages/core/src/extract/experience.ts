@@ -29,10 +29,15 @@ const MANAGER_IN_NAME_ONLY =
 
 const isLeadTitle = (title: string) => LEAD.test(title.replace(MANAGER_IN_NAME_ONLY, ''));
 
+const LONGEST_SENTENCE = 300;
+
+/** The sentence a match sits in, or as much of it as a sentence should need. */
 function sentenceAround(text: string, index: number, length: number): string {
-  const start = Math.max(text.lastIndexOf('\n', index), text.lastIndexOf('. ', index)) + 1;
-  const ends = [text.indexOf('\n', index + length), text.indexOf('. ', index + length)].filter((i) => i >= 0);
-  return text.slice(start, ends.length > 0 ? Math.min(...ends) : undefined);
+  const before = text.slice(Math.max(0, index - LONGEST_SENTENCE), index);
+  const after = text.slice(index + length, index + length + LONGEST_SENTENCE);
+  const start = Math.max(before.lastIndexOf('\n'), before.lastIndexOf('. ')) + 1;
+  const end = after.search(/\n|\. /);
+  return before.slice(start) + text.slice(index, index + length) + (end < 0 ? after : after.slice(0, end));
 }
 
 /**
