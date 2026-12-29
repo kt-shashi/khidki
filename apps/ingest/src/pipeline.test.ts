@@ -9,7 +9,7 @@ import {
   type Connector,
 } from '@khidki/sources';
 import { describe, expect, it } from 'vitest';
-import { discover, mergeBoards, type Finding } from './discover.ts';
+import { discover, isTrialBoard, mergeBoards, type Finding } from './discover.ts';
 import { eachWithLimit, ingest } from './pipeline.ts';
 import { NOBODY, OptOutList, type OptOuts } from './registry.ts';
 import { describeRun } from './report.ts';
@@ -166,6 +166,12 @@ describe('discover', () => {
       ]),
     );
     expect(errors).toEqual(['broken']);
+  });
+
+  it('recognises boards that employers only practise on', () => {
+    expect(isTrialBoard({ source: 'greenhouse', board: 'imcsandbox33' })).toBe(true);
+    expect(isTrialBoard({ source: 'lever', board: 'x', company: 'Acme Sandbox - testing' })).toBe(true);
+    expect(isTrialBoard({ source: 'lever', board: 'demandbase', company: 'Demandbase' })).toBe(false);
   });
 
   it('keeps corrections made by hand when a board is found again', () => {
