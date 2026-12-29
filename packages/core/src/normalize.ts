@@ -8,6 +8,7 @@ import { jobFingerprint, jobId } from './identity.ts';
 import { rawJobSchema, type Job, type RawJob } from './job.ts';
 import { placeJob } from './location/place.ts';
 import { blocksToText, htmlToBlocks, tidy } from './text/html.ts';
+import { cleanTitle } from './text/title.ts';
 
 export interface NormalizeContext {
   source: string;
@@ -29,7 +30,7 @@ export function normalizeJob(input: RawJob, context: NormalizeContext): Normaliz
     return { ok: false, reason: 'invalid', detail: parsed.error.issues[0]?.message ?? 'unknown' };
   }
   const raw = parsed.data;
-  const title = tidy(raw.title);
+  const title = cleanTitle(raw.title);
   const company = tidy(raw.company);
 
   const blocks = htmlToBlocks(raw.descriptionHtml);
