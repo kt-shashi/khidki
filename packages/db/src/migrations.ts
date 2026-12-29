@@ -21,8 +21,6 @@ export const MIGRATIONS: readonly string[] = [
     direct           INTEGER NOT NULL CHECK (direct IN (0, 1)),
     company          INTEGER NOT NULL REFERENCES companies (row),
     title            TEXT NOT NULL,
-    url              TEXT NOT NULL,
-    apply_url        TEXT NOT NULL,
     scope            TEXT NOT NULL,
     work_mode        TEXT NOT NULL,
     category         TEXT NOT NULL,
@@ -34,8 +32,6 @@ export const MIGRATIONS: readonly string[] = [
     salary_max       REAL,
     salary_currency  TEXT,
     salary_period    TEXT,
-    skills           TEXT NOT NULL,
-    highlights       TEXT NOT NULL,
     posted_at        TEXT,
     expires_at       TEXT,
     first_seen_at    TEXT NOT NULL,
@@ -57,12 +53,24 @@ export const MIGRATIONS: readonly string[] = [
   CREATE INDEX jobs_by_company ON jobs (company);
   CREATE INDEX jobs_by_fingerprint ON jobs (fingerprint);
 
+  -- What only a job's own page shows. Kept apart so that lists, which read
+  -- thousands of rows to filter and count, never load it.
+  CREATE TABLE job_details (
+    job         INTEGER PRIMARY KEY REFERENCES jobs (row) ON DELETE CASCADE,
+    url         TEXT NOT NULL,
+    apply_url   TEXT NOT NULL,
+    skills      TEXT NOT NULL,
+    highlights  TEXT NOT NULL
+  ) STRICT;
+
   CREATE TABLE job_cities (
-    job   INTEGER NOT NULL REFERENCES jobs (row) ON DELETE CASCADE,
-    city  TEXT NOT NULL,
-    PRIMARY KEY (city, job)
+    job     INTEGER NOT NULL REFERENCES jobs (row) ON DELETE CASCADE,
+    city    TEXT NOT NULL,
+    -- The metro region the city belongs to, or the city itself.
+    market  TEXT NOT NULL,
+    PRIMARY KEY (job, city)
   ) STRICT, WITHOUT ROWID;
-  CREATE INDEX job_cities_by_job ON job_cities (job);
+  CREATE INDEX job_cities_by_market ON job_cities (market, job);
 
   CREATE VIRTUAL TABLE jobs_text USING fts5 (
     title, company, skills, places,
