@@ -71,7 +71,10 @@ interface Segment {
 
 function readSegment(text: string, country: string | null | undefined): Segment {
   if (country) {
-    const indian = isIndiaCode(country);
+    // Some employers attach their Indian office's address to jobs labelled "Santa Clara".
+    // The label is what applicants see, so it wins.
+    const contradicted = namesForeignPlace(text) && !INDIA.test(text);
+    const indian = isIndiaCode(country) && !contradicted;
     return { text, indian, cities: indian ? citiesIn(text, true) : [] };
   }
   if (INDIA.test(text)) return { text, indian: true, cities: citiesIn(text, true) };

@@ -57,11 +57,12 @@ export const ashby: Connector = {
     return nameFromPage(await http.getText(`https://jobs.ashbyhq.com/${encodeURIComponent(board)}`));
   },
 
-  async read({ board, company }, http) {
+  async read({ board, company }, http, { etag } = {}) {
     const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board)}?includeCompensation=true`;
-    const { jobs } = z.object({ jobs: z.array(z.unknown()) }).parse(await http.getJson(url));
+    const answer = await http.get(url, { etag });
+    const { jobs } = z.object({ jobs: z.array(z.unknown()) }).parse(JSON.parse(answer.body));
 
-    return readEach(jobs, jobSchema, (job) => {
+    const feed = readEach(jobs, jobSchema, (job) => {
       // Unlisted jobs are shared by direct link only. The employer chose not to publish them.
       if (job.isListed === false) return null;
       return {
@@ -82,5 +83,6 @@ export const ashby: Connector = {
         postedAt: toIso(job.publishedAt),
       };
     });
+    return { ...feed, etag: answer.etag };
   },
 };

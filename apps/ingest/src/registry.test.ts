@@ -54,5 +54,8 @@ it('reads directories with quoted names, and only the systems it supports', () =
     { source: 'lever', board: 'acme', company: 'Acme, Inc.' },
     { source: 'ashby', board: 'zeta' },
   ]);
+  expect(parseDirectory('ats_vendor,company_name,board_slug\nlever,"CRED",cred')).toEqual([
+    { source: 'lever', board: 'cred', company: 'CRED' },
+  ]);
   expect(() => parseDirectory('name\nx')).toThrow('columns');
 });

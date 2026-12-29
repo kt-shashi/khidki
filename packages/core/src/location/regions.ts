@@ -32,7 +32,24 @@ const US_STATES = [
   'texas', 'utah', 'vermont', 'virginia', 'washington', 'wisconsin', 'wyoming',
 ];
 
-const words = [...COUNTRIES, ...REGIONS, ...US_STATES].sort((a, b) => b.length - a.length).join('|');
+// prettier-ignore
+const CITIES = [
+  'san francisco', 'bay area', 'santa clara', 'san jose', 'palo alto', 'mountain view', 'sunnyvale', 'menlo park',
+  'los angeles', 'san diego', 'seattle', 'bellevue', 'austin', 'dallas', 'houston', 'denver', 'chicago', 'boston',
+  'atlanta', 'miami', 'philadelphia', 'toronto', 'vancouver', 'montreal', 'ottawa', 'london', 'manchester',
+  'cambridge', 'edinburgh', 'dublin', 'paris', 'berlin', 'munich', 'hamburg', 'amsterdam', 'brussels', 'zurich',
+  'geneva', 'madrid', 'barcelona', 'lisbon', 'milan', 'rome', 'vienna', 'stockholm', 'copenhagen', 'oslo',
+  'helsinki', 'warsaw', 'krakow', 'prague', 'budapest', 'bucharest', 'belgrade', 'athens', 'istanbul', 'tel aviv',
+  'dubai', 'abu dhabi', 'riyadh', 'doha', 'cairo', 'lagos', 'nairobi', 'cape town', 'johannesburg',
+  'kuala lumpur', 'jakarta', 'bangkok', 'manila', 'makati', 'ho chi minh', 'hanoi', 'shanghai', 'beijing',
+  'shenzhen', 'taipei', 'tokyo', 'osaka', 'seoul', 'sydney', 'melbourne', 'brisbane', 'auckland', 'sao paulo',
+  'são paulo', 'mexico city', 'buenos aires', 'bogota', 'santiago', 'dhaka', 'karachi', 'lahore', 'colombo',
+  'kathmandu',
+];
+
+const words = [...COUNTRIES, ...REGIONS, ...US_STATES, ...CITIES]
+  .sort((a, b) => b.length - a.length)
+  .join('|');
 
 /** Abbreviations are matched in capitals only, so "us" the pronoun is left alone. */
 const ABBREVIATION = /\b(?:USA?|UK|UAE|KSA|CET|CEST|GMT|EST|EDT|PST|PDT|CST|MST)\b|\bU\.S\.(?:A\.)?|\bU\.K\./;

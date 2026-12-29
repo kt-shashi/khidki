@@ -1,6 +1,13 @@
 import type { RawJob, SourceId } from '@khidki/core';
 import { Directory, JobSearch, JobStore, openDatabase } from '@khidki/db';
-import { CONNECTORS, HttpClient, NotFoundError, type Board, type Connector } from '@khidki/sources';
+import {
+  CONNECTORS,
+  HttpClient,
+  NotFoundError,
+  NotModifiedError,
+  type Board,
+  type Connector,
+} from '@khidki/sources';
 import { describe, expect, it } from 'vitest';
 import { discover, mergeBoards, type Finding } from './discover.ts';
 import { eachWithLimit, ingest } from './pipeline.ts';
@@ -81,6 +88,16 @@ describe('ingest', () => {
     expect(describeRun(outcomes, new Directory(db).stats(NOW), 3)).toContain(
       '1 × HTTP 503 (e.g. greenhouse/acme)',
     );
+  });
+
+  it('keeps every job of a board that has not changed, and marks them as just checked', async () => {
+    const { run, titles, db } = setUp();
+    const tomorrow = new Date(NOW.getTime() + 86_400_000);
+    await run([acme], { 'greenhouse/acme': [posting('1')] });
+    const [outcome] = await run([acme], { 'greenhouse/acme': new NotModifiedError('same') }, {}, tomorrow);
+    expect(outcome).toMatchObject({ unchanged: true, error: null });
+    expect(titles()).toEqual(['Engineer 1']);
+    expect(new Directory(db).stats(NOW).lastCheckedAt).toBe(tomorrow.toISOString());
   });
 
   it('closes the jobs of an employer that has left the system, after a second look', async () => {

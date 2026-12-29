@@ -16,11 +16,18 @@ export interface Feed {
   /** Every posting the source returned, whether or not it could be read. */
   size: number;
   jobs: RawJob[];
+  /** The source's mark for this version of the feed, if it gives one. */
+  etag?: string | null;
 }
 
 export interface ReadOptions {
   /** Leave descriptions out where the source allows it. Enough to see where jobs are. */
   brief?: boolean;
+  /**
+   * The mark from the last read. When the feed has not changed since, the source
+   * says so in a few bytes and `read` throws `NotModifiedError`.
+   */
+  etag?: string | null;
 }
 
 /**
