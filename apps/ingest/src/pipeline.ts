@@ -1,10 +1,19 @@
 import { normalizeJob, type Job, type SourceId } from '@khidki/core';
 import type { JobStore } from '@khidki/db';
-import { NotFoundError, type Board, type Connector, type Feed, type HttpClient } from '@khidki/sources';
+import {
+  NotFoundError,
+  NotModifiedError,
+  type Board,
+  type Connector,
+  type Feed,
+  type HttpClient,
+} from '@khidki/sources';
 import type { OptOutList } from './registry.ts';
 
 export interface BoardOutcome {
   board: Board;
+  /** The source said nothing changed, so the counts below are zero. */
+  unchanged: boolean;
   /** Postings in the feed, and how many of them people in India can do. */
   seen: number;
   kept: number;
@@ -19,6 +28,8 @@ export interface PipelineOptions {
   http: HttpClient;
   store: JobStore;
   optOuts: OptOutList;
+  /** Read every feed in full, even those that have not changed. */
+  fresh?: boolean;
   now?: () => Date;
   onBoard?: (outcome: BoardOutcome) => void;
 }
@@ -47,10 +58,16 @@ function selectJobs(feed: Feed, board: Board, optOuts: OptOutList): Job[] {
 }
 
 /** An employer that has left a hiring system lists nothing there, which is not an error. */
-async function readFeed(connector: Connector, board: Board, http: HttpClient): Promise<Feed> {
+async function readFeed(
+  connector: Connector,
+  board: Board,
+  http: HttpClient,
+  etag: string | null,
+): Promise<Feed | 'unchanged'> {
   try {
-    return await connector.read(board, http);
+    return await connector.read(board, http, { etag });
   } catch (error) {
+    if (error instanceof NotModifiedError) return 'unchanged';
     if (error instanceof NotFoundError) return { size: 0, jobs: [] };
     throw error;
   }
@@ -71,24 +88,27 @@ export async function ingest(options: PipelineOptions): Promise<BoardOutcome[]> 
 
   const readBoard = async (board: Board) => {
     const connector = connectors[board.source];
-    const outcome: BoardOutcome = { board, seen: 0, kept: 0, added: 0, closed: 0, error: null };
+    const nothing = { unchanged: false, seen: 0, kept: 0, added: 0, closed: 0, error: null };
+    const outcome: BoardOutcome = { board, ...nothing };
     try {
-      const feed = await readFeed(connector, board, http);
-      const jobs = selectJobs(feed, board, optOuts);
-      const saved = store.saveBoard({
-        source: board.source,
-        board: board.board,
-        coverage: connector.coverage,
-        feedSize: feed.size,
-        jobs,
-        readAt: now(),
-      });
-      Object.assign(outcome, {
-        seen: feed.size,
-        kept: jobs.length,
-        added: saved.added,
-        closed: saved.closed,
-      });
+      const etag = options.fresh ? null : store.etagOf(board.source, board.board);
+      const feed = await readFeed(connector, board, http, etag);
+      if (feed === 'unchanged') {
+        store.confirmBoard(board.source, board.board, now());
+        outcome.unchanged = true;
+      } else {
+        const jobs = selectJobs(feed, board, optOuts);
+        const { added, closed } = store.saveBoard({
+          source: board.source,
+          board: board.board,
+          coverage: connector.coverage,
+          feedSize: feed.size,
+          jobs,
+          etag: feed.etag ?? null,
+          readAt: now(),
+        });
+        Object.assign(outcome, { seen: feed.size, kept: jobs.length, added, closed });
+      }
     } catch (error) {
       outcome.error = error instanceof Error ? error.message : String(error);
       store.recordFailure(board.source, board.board, outcome.error, now());
@@ -105,6 +125,7 @@ export async function ingest(options: PipelineOptions): Promise<BoardOutcome[]> 
 
   store.closeExpired(now());
   store.markDuplicates();
+  store.shareTheDay();
   store.purge(now());
   store.compact();
   return outcomes;

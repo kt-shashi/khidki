@@ -159,7 +159,7 @@ export class JobSearch {
     const order = textQuery
       ? `bm25(jobs_text, 10.0, 6.0, 3.0, 1.0)
          / (1.0 + max(0, julianday(?) - julianday(jobs.listed_at)) / 21.0), jobs.listed_at DESC, jobs.row DESC`
-      : 'jobs.listed_at DESC, jobs.row DESC';
+      : 'jobs.listed_day DESC, jobs.turn, jobs.listed_at DESC, jobs.row DESC';
     const rows = this.#db
       .prepare(`SELECT ${SUMMARY} FROM ${from} WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`)
       .all(

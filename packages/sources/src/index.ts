@@ -5,6 +5,7 @@ export {
   HttpClient,
   HttpError,
   NotFoundError,
+  NotModifiedError,
   type HttpClientOptions,
 } from './http/client.ts';
 export { parseRobots, type RobotsRules } from './http/robots.ts';

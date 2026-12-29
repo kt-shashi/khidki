@@ -25,7 +25,7 @@ export function toWorkMode(label: string | null | undefined): WorkMode | null {
   if (!label) return null;
   if (/hybrid/i.test(label)) return 'hybrid';
   if (/remote/i.test(label)) return 'remote';
-  return /on-?\s?site|in[- ]office|in[- ]person/i.test(label) ? 'onsite' : null;
+  return /on-?\s?site|office|in[- ]person/i.test(label) ? 'onsite' : null;
 }
 
 /** ISO timestamp from seconds, milliseconds, or any date text JavaScript can read. */

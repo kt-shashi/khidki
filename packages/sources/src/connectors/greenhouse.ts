@@ -39,13 +39,12 @@ export const greenhouse: Connector = {
   coverage: 'complete',
   pace: { site: 'boards-api.greenhouse.io', intervalMs: 250 },
 
-  async read({ board, company }, http, { brief = false } = {}) {
+  async read({ board, company }, http, { brief = false, etag } = {}) {
     const url = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs`;
-    const { jobs } = z
-      .object({ jobs: z.array(z.unknown()) })
-      .parse(await http.getJson(brief ? url : `${url}?content=true`));
+    const answer = await http.get(brief ? url : `${url}?content=true`, { etag });
+    const { jobs } = z.object({ jobs: z.array(z.unknown()) }).parse(JSON.parse(answer.body));
 
-    return readEach(jobs, jobSchema, (job) => ({
+    const feed = readEach(jobs, jobSchema, (job) => ({
       externalId: String(job.id),
       title: job.title,
       company: company ?? job.company_name ?? nameFromSlug(board),
@@ -58,5 +57,6 @@ export const greenhouse: Connector = {
       descriptionHtml: decodeHTML(job.content ?? ''),
       postedAt: toIso(job.first_published ?? job.updated_at),
     }));
+    return { ...feed, etag: answer.etag };
   },
 };

@@ -204,6 +204,21 @@ describe('search', () => {
   });
 });
 
+it('lets every employer show a job before one employer shows a second', () => {
+  const at = (minute: number) => `2026-12-29T06:0${minute}:00.000Z`;
+  store.saveBoard(
+    read([
+      job({ title: 'Big 1', company: 'Big', postedAt: at(5) }),
+      job({ title: 'Big 2', company: 'Big', postedAt: at(4) }),
+      job({ title: 'Big 3', company: 'Big', postedAt: at(3) }),
+      job({ title: 'Small 1', company: 'Small', postedAt: at(1) }),
+      job({ title: 'Older', company: 'Old', postedAt: '2026-12-28T06:00:00.000Z' }),
+    ]),
+  );
+  store.shareTheDay();
+  expect(titles()).toEqual(['Big 1', 'Small 1', 'Big 2', 'Big 3', 'Older']);
+});
+
 it('ignores filler words when they are all that was typed', () => {
   expect(toTextQuery('jobs in india')).toBeNull();
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasContactDetails } from './contact.ts';
 import { htmlToBlocks } from './html.ts';
 import { slugify } from './slug.ts';
+import { cleanTitle } from './title.ts';
 
 describe('htmlToBlocks', () => {
   it('recognises real headings, bold lines and lines ending in a colon', () => {
@@ -40,6 +41,23 @@ describe('hasContactDetails', () => {
     'leaves "%s" alone',
     (text) => expect(hasContactDetails(text)).toBe(false),
   );
+});
+
+describe('cleanTitle', () => {
+  it.each([
+    ['Associate Engineer - R01575722', 'Associate Engineer'],
+    ['Data Analyst (JR-10293)', 'Data Analyst'],
+    ['REQ_4417 | Accountant', 'Accountant'],
+    ['Engineer - Job ID: 88213', 'Engineer'],
+  ])('drops the filing code from "%s"', (title, expected) => expect(cleanTitle(title)).toBe(expected));
+
+  it.each([
+    'Head of Sales, 2026',
+    'Engineer II',
+    'Windows 11 Support',
+    'SAP S/4HANA Consultant',
+    'Trainee - Batch of 2027',
+  ])('leaves "%s" as it is', (title) => expect(cleanTitle(title)).toBe(title));
 });
 
 it('makes readable slugs', () => {
