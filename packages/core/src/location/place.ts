@@ -1,4 +1,5 @@
 import type { Scope, WorkMode } from '../job.ts';
+import { tidy } from '../text/html.ts';
 import { isWorkAbroad } from './abroad.ts';
 import { CITIES, STATES, type City } from './cities.ts';
 import { meansAsiaPacific, meansWorldwide, namesForeignCountry, namesForeignPlace } from './regions.ts';
@@ -38,6 +39,7 @@ const RESIDENCE_LIMIT = [
   /\bsecurity clearance\b/i,
 ];
 
+const LONGEST_LOCATION = 500;
 const SEPARATOR = /\s*(?:;|\||•|·|\n|\/|&|\bor\b|\band\b)\s*/i;
 
 const SPELLINGS = new Map<string, City>();
@@ -98,7 +100,8 @@ export function placeJob(input: PlaceInput): Placement | null {
   const segments = input.locations.flatMap(({ text, country }) =>
     country
       ? [readSegment(text, country)]
-      : text
+      : tidy(text)
+          .slice(0, LONGEST_LOCATION)
           .split(SEPARATOR)
           .filter(Boolean)
           .map((part) => readSegment(part, null)),

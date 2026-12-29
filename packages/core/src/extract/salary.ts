@@ -2,7 +2,7 @@ import type { Salary, SalaryPeriod } from '../job.ts';
 
 const LAKH = 100_000;
 const CRORE = 10_000_000;
-const NUMBER = String.raw`(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)`;
+const NUMBER = String.raw`(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{2,3}){1,4}|\d{1,9}(?:\.\d{1,2})?)`;
 const TO = String.raw`\s*(?:-|–|—|to)\s*`;
 const RUPEE = String.raw`(?:₹|rs\.?|inr)\s*`;
 

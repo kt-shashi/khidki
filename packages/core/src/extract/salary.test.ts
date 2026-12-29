@@ -10,6 +10,7 @@ it.each([
   ['Compensation: INR 25 - 35 lakhs per annum', year(2_500_000, 3_500_000)],
   ['Salary range: ₹12,00,000 - ₹18,00,000 per annum', year(1_200_000, 1_800_000)],
   ['Stipend: Rs. 25,000 per month', month(25_000, null)],
+  ['Stipend: Rs.25,000/month', month(25_000, null)],
   ['Pay: ₹40,000 - ₹55,000 / month', month(40_000, 55_000)],
   ['CTC up to 1.2 Cr', year(null, 12_000_000)],
   ['CTC: 80 lakhs - 1.2 Cr', year(8_000_000, 12_000_000)],
