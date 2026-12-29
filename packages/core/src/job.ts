@@ -61,6 +61,8 @@ export const rawJobSchema = z.object({
   salary: salarySchema.nullish(),
   descriptionHtml: z.string().default(''),
   postedAt: z.iso.datetime({ offset: true }).nullish(),
+  /** When the listing must come down, if the source says. */
+  expiresAt: z.iso.datetime({ offset: true }).nullish(),
 });
 export type RawJob = z.input<typeof rawJobSchema>;
 
@@ -95,6 +97,7 @@ export interface Job {
   highlights: Highlights;
   /** ISO timestamp in UTC, or null when the source gives no date. */
   postedAt: string | null;
+  expiresAt: string | null;
   /** Equal for postings of the same role, wherever they were found. */
   fingerprint: string;
 }

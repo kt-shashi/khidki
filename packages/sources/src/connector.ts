@@ -1,0 +1,37 @@
+import type { RawJob, SourceId } from '@khidki/core';
+import type { HttpClient } from './http/client.ts';
+
+/** One employer's page on a hiring system, or one feed of a job board. */
+export interface Board {
+  source: SourceId;
+  /** The identifier the source uses, such as the company part of the board's address. */
+  board: string;
+  /** Needed for systems whose feed leaves the employer's name out. */
+  company?: string;
+  /** The employer hires in India by default, so a bare "Remote" means remote in India. */
+  indian?: boolean;
+}
+
+export interface Feed {
+  /** Every posting the source returned, whether or not it could be read. */
+  size: number;
+  jobs: RawJob[];
+}
+
+export interface ReadOptions {
+  /** Leave descriptions out where the source allows it. Enough to see where jobs are. */
+  brief?: boolean;
+}
+
+/**
+ * Knows how to read one source, and nothing else. A connector translates; it
+ * does not judge. Whether a job suits India is decided later, in one place.
+ */
+export interface Connector {
+  source: SourceId;
+  /** `complete` when a feed lists every open job, `recent` when it lists only the newest. */
+  coverage: 'complete' | 'recent';
+  /** Milliseconds to leave between requests, and the site they apply to. */
+  pace: { site: string; intervalMs: number };
+  read(board: Board, http: HttpClient, options?: ReadOptions): Promise<Feed>;
+}

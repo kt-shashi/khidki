@@ -32,6 +32,7 @@ const job = (overrides: Partial<Job> = {}): Job => {
     skills: ['Java'],
     highlights: { summary: null, duties: [], requirements: [] },
     postedAt: '2026-12-29T06:00:00.000Z',
+    expiresAt: null,
     fingerprint: id,
     ...overrides,
   };
@@ -96,6 +97,13 @@ describe('saving a board', () => {
     store.recordFailure('greenhouse', 'acme', 'HTTP 503', later(1));
     expect(titles()).toHaveLength(1);
     expect(new Directory(db).sources()).toMatchObject([{ source: 'greenhouse', failingBoards: 1 }]);
+  });
+
+  it('closes a job on the day its source said it would end', () => {
+    store.saveBoard(read([job({ expiresAt: later(5).toISOString() }), job()]));
+    expect(store.closeExpired(later(4))).toBe(0);
+    expect(store.closeExpired(later(5))).toBe(1);
+    expect(titles()).toHaveLength(1);
   });
 
   it('does not take scrolling off a "recent" feed for closing, until the job is old', () => {
