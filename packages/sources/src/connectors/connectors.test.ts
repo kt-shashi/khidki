@@ -16,7 +16,8 @@ function pretendInternet(pages: Record<string, unknown>) {
       const url = input instanceof Request ? input.url : input.toString();
       if (!url.endsWith('/robots.txt')) requested.push(url);
       const body = pages[url];
-      return Promise.resolve(new Response(JSON.stringify(body ?? {}), { status: body ? 200 : 404 }));
+      const text = typeof body === 'string' ? body : JSON.stringify(body ?? {});
+      return Promise.resolve(new Response(text, { status: body ? 200 : 404 }));
     },
   });
   return { http, requested };
@@ -198,31 +199,37 @@ it('reads workable, with one entry per location', async () => {
   });
 });
 
-it('reads recruitee, with its own date format and text numbers', async () => {
+it('reads the RSS feed of a kula careers page', async () => {
   const raw = await readOne(
-    { source: 'recruitee', board: 'acme' },
+    { source: 'kula', board: 'acme' },
     {
-      'https://acme.recruitee.com/api/offers/': {
-        offers: [
-          {
-            id: 7,
-            title: 'Designer',
-            careers_url: 'https://acme.recruitee.com/o/designer',
-            company_name: 'Acme',
-            locations: [{ city: 'Pune', state: 'Maharashtra', country: 'India' }],
-            remote: false,
-            hybrid: true,
-            salary: { min: '60000', max: '80000', period: 'month', currency: 'INR' },
-            published_at: '2026-12-22 15:08:29 UTC',
-          },
-        ],
-      },
+      'https://careers.kula.ai/acme/feed': `<?xml version="1.0"?>
+        <rss xmlns:job="https://kula.ai/rss" version="2.0"><channel>
+          <title>Acme Payments</title>
+          <item>
+            <title>Security Engineer &amp; Analyst</title>
+            <link>https://careers.kula.ai/acme/4467/apply</link>
+            <pubDate>Tue, 11 Aug 2026 06:02:43 +0000</pubDate>
+            <category>Engineering</category>
+            <description><![CDATA[<p><strong>Responsibilities:</strong></p><ul><li>Find weak points before others do</li></ul>]]></description>
+            <job:referencenumber>4467-2194</job:referencenumber>
+            <job:employmentType>FULL_TIME</job:employmentType>
+            <job:workplace>OFFICE</job:workplace>
+            <job:location><job:city>Bengaluru</job:city><job:country>India</job:country></job:location>
+          </item>
+          <item><title>No link</title></item>
+        </channel></rss>`,
     },
   );
-  expect(listed(raw, 'recruitee')).toMatchObject({
-    workMode: 'hybrid',
-    salary: { min: 60_000, max: 80_000, period: 'month' },
-    postedAt: '2026-12-22T15:08:29.000Z',
+  expect(listed(raw, 'kula')).toMatchObject({
+    externalId: '4467-2194',
+    title: 'Security Engineer & Analyst',
+    company: 'Acme Payments',
+    cities: ['bengaluru'],
+    workMode: 'onsite',
+    employmentType: 'full-time',
+    highlights: { duties: ['Find weak points before others do'] },
+    postedAt: '2026-08-11T06:02:43.000Z',
   });
 });
 

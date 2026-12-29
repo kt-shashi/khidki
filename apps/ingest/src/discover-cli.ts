@@ -8,13 +8,13 @@ import { discover, mergeBoards, type Finding } from './discover.ts';
 import { parseDirectory } from './directory.ts';
 import { OptOutList, loadBoards, loadExcluded, loadOptOuts, saveBoards } from './registry.ts';
 
-/** 31,000 employer boards, shared by StoreSignal under CC BY 4.0. See data/boards/README.md. */
+/** 31,000 employer boards, shared by StoreSignal under CC BY 4.0. Credits are in data/boards/README.md. */
 const DEFAULT_DIRECTORY = 'https://raw.githubusercontent.com/storesignalhq/ats-job-boards/main/boards.csv';
 
 const HELP = `Find employers with jobs for India, and add their boards to data/boards/.
 
   npm run discover -- --source greenhouse     check every Greenhouse board in the directory
-  npm run discover -- --directory boards.csv  use another list (columns: ats, slug, company_name)
+  npm run discover -- --directory boards.csv  use another list of employer boards
 
 A full pass takes from minutes to over an hour, because each site is read slowly.
 It can be stopped at any time: the next run continues where it left off.`;

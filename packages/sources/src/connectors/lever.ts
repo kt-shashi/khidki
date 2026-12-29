@@ -60,11 +60,12 @@ export const lever: Connector = {
     return nameFromPage(await http.getText(`https://jobs.lever.co/${encodeURIComponent(board)}`));
   },
 
-  async read({ board, company }, http) {
+  async read({ board, company }, http, { etag } = {}) {
     const url = `https://api.lever.co/v0/postings/${encodeURIComponent(board)}?mode=json`;
-    const postings = z.array(z.unknown()).parse(await http.getJson(url));
+    const answer = await http.get(url, { etag });
+    const postings = z.array(z.unknown()).parse(JSON.parse(answer.body));
 
-    return readEach(postings, jobSchema, (job) => ({
+    const feed = readEach(postings, jobSchema, (job) => ({
       externalId: job.id,
       title: job.text,
       company: company ?? nameFromSlug(board),
@@ -82,5 +83,6 @@ export const lever: Connector = {
       ].join('\n'),
       postedAt: toIso(job.createdAt),
     }));
+    return { ...feed, etag: answer.etag };
   },
 };

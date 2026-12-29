@@ -32,14 +32,18 @@ const EMPLOYER_SOURCES = new Set<string>(
   SOURCES.filter((source) => source.kind === 'employer').map(({ id }) => id),
 );
 
-/** Read a list of employer boards. It needs the columns `ats`, `slug` and `company_name`. */
+/** The two directories in use name the same columns differently. */
+const COLUMNS = {
+  source: ['ats', 'ats_vendor'],
+  board: ['slug', 'board_slug'],
+  company: ['company_name'],
+};
+
+/** Read a list of employer boards: which hiring system, the board's name there, and the employer. */
 export function parseDirectory(csv: string): Board[] {
   const [header = [], ...rows] = parseCsv(csv);
-  const [ats, slug, name] = ['ats', 'slug', 'company_name'].map((column) => header.indexOf(column)) as [
-    number,
-    number,
-    number,
-  ];
+  const find = (names: string[]) => header.findIndex((column) => names.includes(column));
+  const [ats, slug, name] = [find(COLUMNS.source), find(COLUMNS.board), find(COLUMNS.company)];
   if (ats < 0 || slug < 0) throw new Error('The directory needs the columns "ats" and "slug".');
 
   return rows.flatMap((row) => {
