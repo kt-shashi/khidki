@@ -46,15 +46,42 @@ export function clip(text: string, limit: number): string {
 
 const SHORTEST_POINT = 15;
 const SHORTEST_SUMMARY = 80;
+const LONGEST_PLAIN_HEADING = 60;
 
-export function readHighlights(blocks: Block[], limits: ExcerptLimits = DEFAULT_LIMITS): Highlights {
+/** Some employers type headings as ordinary short lines: "What You'll Do". */
+function isHeading({ kind, text }: Block): boolean {
+  if (kind === 'heading') return true;
+  if (kind !== 'text' || text.length > LONGEST_PLAIN_HEADING || /[.!?]$/.test(text)) return false;
+  return DUTIES.test(text) || REQUIREMENTS.test(text) || SKIP.test(text);
+}
+
+/** "Acme is a leading maker of anvils" tells an applicant nothing about the job. */
+function isAboutEmployer(text: string, company: string): boolean {
+  const name = company.split(/\s+/)[0]?.toLowerCase() ?? '';
+  const opening = text.slice(0, 60).toLowerCase();
+  return (
+    (name.length > 2 && opening.startsWith(name)) ||
+    /^(?:about|at|founded|headquartered|who we are|we are|we['’]re|our (?:mission|company|story|vision))\b/.test(
+      opening,
+    ) ||
+    /\b(?:founded in|is (?:a|an|the|one of) (?:the )?(?:world|leading|global|fast)|headquartered in)\b/i.test(
+      text,
+    )
+  );
+}
+
+export function readHighlights(
+  blocks: Block[],
+  company: string,
+  limits: ExcerptLimits = DEFAULT_LIMITS,
+): Highlights {
   const duties: string[] = [];
   const requirements: string[] = [];
   const paragraphs: { text: string; section: Section }[] = [];
   let section: Section = 'intro';
 
   for (const block of blocks) {
-    if (block.kind === 'heading') {
+    if (isHeading(block)) {
       section = sectionFor(block.text);
       continue;
     }
@@ -70,10 +97,14 @@ export function readHighlights(blocks: Block[], limits: ExcerptLimits = DEFAULT_
     }
   }
 
-  // Prefer a paragraph about the role over the company's introduction of itself.
+  // Prefer a paragraph about the role. The employer's introduction of itself is
+  // only better than showing nothing at all.
+  const role = paragraphs.filter(({ text }) => !isAboutEmployer(text, company));
+  const nothingElse = duties.length + requirements.length === 0;
   const opening =
-    paragraphs.find((paragraph) => paragraph.section === 'duties') ??
-    paragraphs.find((paragraph) => paragraph.section === 'intro');
+    role.find((paragraph) => paragraph.section === 'duties') ??
+    role.find((paragraph) => paragraph.section === 'intro') ??
+    (nothingElse ? paragraphs[0] : undefined);
   return {
     summary: opening ? clip(opening.text, limits.charactersInSummary) : null,
     duties,
