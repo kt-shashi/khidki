@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DisallowedError, HttpClient, HttpError, NotFoundError } from './client.ts';
+import { DisallowedError, HttpClient, HttpError, NotFoundError, NotModifiedError } from './client.ts';
 
 type Reply = [status: number, body?: string, headers?: Record<string, string>];
 
@@ -14,7 +14,7 @@ function setUp(replies: Record<string, Reply[]>, options = {}) {
     const [status, body = '', headers = {}] = (queue && queue.length > 1 ? queue.shift() : queue?.[0]) ?? [
       404,
     ];
-    return Promise.resolve(new Response(body, { status, headers }));
+    return Promise.resolve(new Response(status === 304 ? null : body, { status, headers }));
   });
   const client = new HttpClient({
     userAgent: 'job-indexer/0.1',
@@ -58,6 +58,29 @@ describe('HttpClient', () => {
     });
     expect(await client.getText('https://a.test/jobs')).toBe('ok');
     expect(waits).toContain(7_000);
+  });
+
+  it('slows down for the whole site when told it is asking too often, even with a wait of zero', async () => {
+    const { client, waits } = setUp({
+      'https://a.test/jobs': [
+        [429, '', { 'retry-after': '0' }],
+        [200, 'ok'],
+      ],
+      'https://a.test/other': [[200, 'ok']],
+    });
+    await client.getText('https://a.test/jobs');
+    expect(waits).toContain(5_000);
+    waits.length = 0;
+    await client.getText('https://a.test/other');
+    expect(Math.max(...waits)).toBeGreaterThan(900);
+  });
+
+  it('asks only for changes when it knows the last version', async () => {
+    const { client, fetch } = setUp({ 'https://a.test/jobs': [[200, 'v1', { etag: '"1"' }], [304]] });
+    const first = await client.get('https://a.test/jobs');
+    expect(first).toEqual({ body: 'v1', etag: '"1"' });
+    await expect(client.get('https://a.test/jobs', { etag: first.etag })).rejects.toThrow(NotModifiedError);
+    expect(fetch.mock.lastCall).toMatchObject([{}, { headers: { 'if-none-match': '"1"' } }]);
   });
 
   it('gives up after its retries, and at once on a refusal or a missing page', async () => {

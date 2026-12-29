@@ -13,6 +13,9 @@ const HELP = `Read job feeds and update the database.
   npm run ingest -- --source lever                 read one source
   npm run ingest -- --source lever --board cred    read one board
   npm run ingest -- --every 6h                     keep running, once every six hours
+  npm run ingest -- --fresh                        read feeds in full, even if they have not changed
+
+Use --fresh once after changing how jobs are read, so that every job is read by the new rules.
 
 Boards are listed in data/boards/. Publishers who asked to be left out are in data/opt-outs.json.`;
 
@@ -34,7 +37,13 @@ function chooseBoards(all: Board[], source?: string, board?: string): Board[] {
   return chosen;
 }
 
-async function runOnce(config: Config, source?: string, board?: string): Promise<boolean> {
+interface RunOptions {
+  source?: string | undefined;
+  board?: string | undefined;
+  fresh?: boolean | undefined;
+}
+
+async function runOnce(config: Config, { source, board, fresh }: RunOptions): Promise<boolean> {
   const started = performance.now();
   const boards = chooseBoards(loadBoards(config.dataDirectory), source, board);
   const db = openDatabase(config.databasePath);
@@ -52,6 +61,7 @@ async function runOnce(config: Config, source?: string, board?: string): Promise
       http,
       store: new JobStore(db),
       optOuts: new OptOutList(loadOptOuts(config.dataDirectory)),
+      fresh: fresh ?? false,
       onBoard: () => {
         done++;
         if (done % 50 === 0) console.log(`${done} of ${boards.length} boards read`);
@@ -72,6 +82,7 @@ async function main(): Promise<void> {
       source: { type: 'string' },
       board: { type: 'string' },
       every: { type: 'string' },
+      fresh: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -83,7 +94,7 @@ async function main(): Promise<void> {
   const config = loadConfig();
 
   for (;;) {
-    const anySuccess = await runOnce(config, values.source, values.board);
+    const anySuccess = await runOnce(config, values);
     if (interval === null) {
       if (!anySuccess) process.exitCode = 1;
       return;
