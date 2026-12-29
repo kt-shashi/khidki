@@ -131,6 +131,8 @@ export default async function HomePage({ searchParams }: PageProps<'/'>) {
       <div className="mt-14">
         {jobs.length > 0 ? (
           <>
+            {/* Lists in date order have a heading for each day instead. */}
+            {filters.query && <h2 className="sr-only">Results</h2>}
             <JobList jobs={jobs} now={now} byDay={!filters.query} />
             <Pagination page={page} total={total} hrefFor={(number) => searchHref(filters, number)} />
           </>
