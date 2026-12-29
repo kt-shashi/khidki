@@ -1,0 +1,56 @@
+/**
+ * Words that place a job outside India. They stop "Hyderabad, Pakistan" from
+ * counting as India and "Anywhere in the US" from counting as worldwide.
+ */
+// prettier-ignore
+const COUNTRIES = [
+  'argentina', 'armenia', 'australia', 'austria', 'bahrain', 'bangladesh', 'belgium', 'brazil', 'bulgaria',
+  'canada', 'chile', 'china', 'colombia', 'costa rica', 'croatia', 'cyprus', 'czech republic', 'czechia',
+  'denmark', 'egypt', 'estonia', 'finland', 'france', 'georgia', 'germany', 'ghana', 'greece', 'hong kong',
+  'hungary', 'iceland', 'indonesia', 'ireland', 'israel', 'italy', 'japan', 'jordan', 'kenya', 'korea',
+  'kuwait', 'latvia', 'lithuania', 'luxembourg', 'malaysia', 'malta', 'mexico', 'morocco', 'nepal',
+  'netherlands', 'new zealand', 'nigeria', 'norway', 'oman', 'pakistan', 'peru', 'philippines', 'poland',
+  'portugal', 'qatar', 'romania', 'russia', 'saudi arabia', 'serbia', 'singapore', 'slovakia', 'slovenia',
+  'south africa', 'spain', 'sri lanka', 'sweden', 'switzerland', 'taiwan', 'thailand', 'tunisia', 'turkey',
+  'türkiye', 'ukraine', 'united arab emirates', 'united kingdom', 'united states', 'uruguay', 'vietnam',
+];
+
+// prettier-ignore
+const REGIONS = [
+  'america', 'americas', 'north america', 'south america', 'latin america', 'latam', 'emea', 'europe',
+  'european union', 'eu', 'eea', 'mena', 'middle east', 'africa', 'nordics', 'dach', 'benelux', 'oceania',
+  'anz', 'gcc',
+];
+
+// prettier-ignore
+const US_STATES = [
+  'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida',
+  'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland',
+  'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada',
+  'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio',
+  'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee',
+  'texas', 'utah', 'vermont', 'virginia', 'washington', 'wisconsin', 'wyoming',
+];
+
+const words = [...COUNTRIES, ...REGIONS, ...US_STATES].sort((a, b) => b.length - a.length).join('|');
+
+/** Abbreviations are matched in capitals only, so "us" the pronoun is left alone. */
+const ABBREVIATION = /\b(?:USA?|UK|UAE|KSA|CET|CEST|GMT|EST|EDT|PST|PDT|CST|MST)\b|\bU\.S\.(?:A\.)?|\bU\.K\./;
+const NAME = new RegExp(`(?<![\\p{L}])(?:${words})(?![\\p{L}])`, 'iu');
+
+export function namesForeignPlace(text: string): boolean {
+  return NAME.test(text) || ABBREVIATION.test(text);
+}
+
+const WORLDWIDE =
+  /\b(?:world[- ]?wide|anywhere|global(?:ly)?|international|all countries|any (?:country|location)|no location restrictions?)\b/i;
+const APAC = /\b(?:apac|asia[- ]?pacific|asia|south asia|apj|japac|sapac)\b/i;
+
+/** True for "Worldwide" and "Anywhere", false for "Anywhere in the US". */
+export function meansWorldwide(text: string): boolean {
+  return WORLDWIDE.test(text) && !namesForeignPlace(text);
+}
+
+export function meansAsiaPacific(text: string): boolean {
+  return APAC.test(text);
+}
