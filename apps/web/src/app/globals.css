@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+
+/*
+ * The look is a plain wall with window light falling on it.
+ * Everything is wall, ink and one colour of light. The light marks what is new
+ * or chosen, and is never used for text, where it would be too pale to read.
+ */
+:root {
+  color-scheme: light;
+  --wall: #fbfbfa;
+  --field: #ffffff;
+  --hover: #f4f3ef;
+  --line: #e8e8e4;
+  --ink: #1a1a1e;
+  --soft: #5b5b63;
+  --faint: #71717a;
+  --light: #f5a300;
+  --beam: #ffc247;
+  --beam-strength: 0.42;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 14px 36px -18px rgb(0 0 0 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --wall: #121216;
+    --field: #19191e;
+    --hover: #1b1b20;
+    --line: #2a2a30;
+    --ink: #f3f3f0;
+    --soft: #a9a9b1;
+    --faint: #8b8b94;
+    --light: #ffb52e;
+    --beam: #ffb52e;
+    --beam-strength: 0.22;
+    --lift: none;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --wall: #121216;
+  --field: #19191e;
+  --hover: #1b1b20;
+  --line: #2a2a30;
+  --ink: #f3f3f0;
+  --soft: #a9a9b1;
+  --faint: #8b8b94;
+  --light: #ffb52e;
+  --beam: #ffb52e;
+  --beam-strength: 0.22;
+  --lift: none;
+}
+
+@theme inline {
+  --color-wall: var(--wall);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
+  --color-light: var(--light);
+  --shadow-lift: var(--lift);
+  --font-sans: var(--font-anek), var(--font-anek-extended), ui-sans-serif, system-ui, sans-serif;
+  --animate-daybreak: daybreak 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes daybreak {
+    from {
+      opacity: 0;
+      translate: 2rem 0;
+    }
+  }
+}
+
+@layer base {
+  /* Anek runs small for its size, so the whole scale starts at 17px. */
+  html {
+    font-size: 106.25%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--wall);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--beam) 45%, transparent);
+  }
+
+  button,
+  select {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Each icon shows only in the theme it leads away from. */
+.theme-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .theme-dark {
+    display: block;
+  }
+  :root:not([data-theme='light']) .theme-light {
+    display: none;
+  }
+}
+
+:root[data-theme='dark'] .theme-dark {
+  display: block;
+}
+
+:root[data-theme='dark'] .theme-light {
+  display: none;
+}
