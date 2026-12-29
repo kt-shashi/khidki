@@ -171,7 +171,9 @@ export class JobStore {
   }
 
   removeUrl(url: string): number {
-    return transaction(this.#db, () => this.#deleteWhere('? IN (url, apply_url)', url));
+    return transaction(this.#db, () =>
+      this.#deleteWhere('row IN (SELECT job FROM job_details WHERE ? IN (url, apply_url))', url),
+    );
   }
 
   /** Flush the write-ahead log, so the database is one self-contained file. */
@@ -212,24 +214,23 @@ export class JobStore {
     const saved = this.#db
       .prepare(
         `INSERT INTO jobs (
-           id, source, board, external_id, direct, company, title, url, apply_url, scope, work_mode, category,
-           level, min_years, max_years, employment_type, salary_min, salary_max, salary_currency, salary_period,
-           skills, highlights, posted_at, expires_at, first_seen_at, last_seen_at, fingerprint
+           id, source, board, external_id, direct, company, title, scope, work_mode, category, level,
+           min_years, max_years, employment_type, salary_min, salary_max, salary_currency, salary_period,
+           posted_at, expires_at, first_seen_at, last_seen_at, fingerprint
          ) VALUES (
-           :id, :source, :board, :externalId, :direct, :company, :title, :url, :applyUrl, :scope, :workMode, :category,
-           :level, :minYears, :maxYears, :employmentType, :salaryMin, :salaryMax, :salaryCurrency, :salaryPeriod,
-           :skills, :highlights, :postedAt, :expiresAt, :now, :now, :fingerprint
+           :id, :source, :board, :externalId, :direct, :company, :title, :scope, :workMode, :category, :level,
+           :minYears, :maxYears, :employmentType, :salaryMin, :salaryMax, :salaryCurrency, :salaryPeriod,
+           :postedAt, :expiresAt, :now, :now, :fingerprint
          )
          ON CONFLICT (id) DO UPDATE SET
-           direct = excluded.direct, company = excluded.company, title = excluded.title, url = excluded.url,
-           apply_url = excluded.apply_url, scope = excluded.scope, work_mode = excluded.work_mode,
-           category = excluded.category, level = excluded.level, min_years = excluded.min_years,
-           max_years = excluded.max_years, employment_type = excluded.employment_type,
-           salary_min = excluded.salary_min, salary_max = excluded.salary_max,
-           salary_currency = excluded.salary_currency, salary_period = excluded.salary_period,
-           skills = excluded.skills, highlights = excluded.highlights,
-           posted_at = coalesce(excluded.posted_at, posted_at), expires_at = excluded.expires_at,
-           last_seen_at = excluded.last_seen_at, closed_at = NULL, fingerprint = excluded.fingerprint
+           direct = excluded.direct, company = excluded.company, title = excluded.title, scope = excluded.scope,
+           work_mode = excluded.work_mode, category = excluded.category, level = excluded.level,
+           min_years = excluded.min_years, max_years = excluded.max_years,
+           employment_type = excluded.employment_type, salary_min = excluded.salary_min,
+           salary_max = excluded.salary_max, salary_currency = excluded.salary_currency,
+           salary_period = excluded.salary_period, posted_at = coalesce(excluded.posted_at, posted_at),
+           expires_at = excluded.expires_at, last_seen_at = excluded.last_seen_at, closed_at = NULL,
+           fingerprint = excluded.fingerprint
          RETURNING row`,
       )
       .get({
@@ -240,8 +241,6 @@ export class JobStore {
         direct: direct ? 1 : 0,
         company: this.#companyRow(job.company),
         title: job.title,
-        url: job.url,
-        applyUrl: job.applyUrl,
         scope: job.scope,
         workMode: job.workMode,
         category: job.category,
@@ -253,8 +252,6 @@ export class JobStore {
         salaryMax: job.salary?.max ?? null,
         salaryCurrency: job.salary?.currency ?? null,
         salaryPeriod: job.salary?.period ?? null,
-        skills: JSON.stringify(job.skills),
-        highlights: JSON.stringify(job.highlights),
         postedAt: job.postedAt,
         expiresAt: job.expiresAt,
         now,
@@ -262,9 +259,16 @@ export class JobStore {
       });
     const row = saved?.['row'] as number;
 
+    this.#db
+      .prepare('REPLACE INTO job_details (job, url, apply_url, skills, highlights) VALUES (?, ?, ?, ?, ?)')
+      .run(row, job.url, job.applyUrl, JSON.stringify(job.skills), JSON.stringify(job.highlights));
+
     this.#db.prepare('DELETE FROM job_cities WHERE job = ?').run(row);
-    const addCity = this.#db.prepare('INSERT INTO job_cities (job, city) VALUES (?, ?)');
-    for (const city of job.cities) addCity.run(row, city);
+    const addCity = this.#db.prepare('INSERT INTO job_cities (job, city, market) VALUES (?, ?, ?)');
+    for (const slug of job.cities) {
+      const city = findCity(slug);
+      addCity.run(row, slug, city ? marketOf(city) : slug);
+    }
 
     this.#db.prepare('DELETE FROM jobs_text WHERE rowid = ?').run(row);
     this.#db
