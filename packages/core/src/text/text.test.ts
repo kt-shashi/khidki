@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { hasContactDetails } from './contact.ts';
+import { htmlToBlocks } from './html.ts';
+import { slugify } from './slug.ts';
+
+describe('htmlToBlocks', () => {
+  it('recognises real headings, bold lines and lines ending in a colon', () => {
+    const blocks = htmlToBlocks('<h2>Role</h2><p><strong>Skills</strong></p><p>Perks:</p><p>Plain text</p>');
+    expect(blocks).toEqual([
+      { kind: 'heading', text: 'Role' },
+      { kind: 'heading', text: 'Skills' },
+      { kind: 'heading', text: 'Perks:' },
+      { kind: 'text', text: 'Plain text' },
+    ]);
+  });
+
+  it('keeps structure in plain text, where line breaks are all there is', () => {
+    expect(htmlToBlocks('Responsibilities:\n• Build things\n- Fix things\nThanks')).toEqual([
+      { kind: 'heading', text: 'Responsibilities:' },
+      { kind: 'item', text: 'Build things' },
+      { kind: 'item', text: 'Fix things' },
+      { kind: 'text', text: 'Thanks' },
+    ]);
+  });
+
+  it('drops scripts and decodes entities', () => {
+    expect(htmlToBlocks('<p>R&amp;D</p><script>alert(1)</script>')).toEqual([{ kind: 'text', text: 'R&D' }]);
+  });
+});
+
+describe('hasContactDetails', () => {
+  it.each([
+    'Write to hr@acme.co.in',
+    'hr (at) acme (dot) com',
+    'Call +91 98765 43210',
+    'WhatsApp 9876543210',
+  ])('finds "%s"', (text) => expect(hasContactDetails(text)).toBe(true));
+
+  it.each(['Salary ₹12,00,000 - ₹18,00,000', 'From 2023 to 2026', '5+ years @ scale', 'ISO 27001 and 9001'])(
+    'leaves "%s" alone',
+    (text) => expect(hasContactDetails(text)).toBe(false),
+  );
+});
+
+it('makes readable slugs', () => {
+  expect(slugify('Sr. Engineer (R&D) – Bengaluru')).toBe('sr-engineer-r-and-d-bengaluru');
+});
