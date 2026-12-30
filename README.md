@@ -5,7 +5,9 @@
 **India's openings, in one window.**
 
 An open-source job board that gathers the openings employers publish themselves, keeps the ones people in India can do, and
-sends you to the source to apply.
+sends you to the source to apply. It is a free project to make applying easier, not a company.
+
+**[Open Khidki](https://kt-shashi.github.io/khidki/)**
 
 </div>
 
