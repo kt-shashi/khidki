@@ -100,6 +100,16 @@ describe('ingest', () => {
     expect(new Catalogue(db).jobs()[0]?.lastSeenAt).toBe(tomorrow.toISOString());
   });
 
+  it('applies a removal request without reading any feed', async () => {
+    const { run, titles } = setUp();
+    await run([acme, globex], {
+      'greenhouse/acme': [posting('1')],
+      'lever/globex': [posting('2', { company: 'Globex' })],
+    });
+    await run([], {}, { companies: ['Acme Pvt. Ltd.'] });
+    expect(titles()).toEqual(['Engineer 2']);
+  });
+
   it('closes the jobs of an employer that has left the system, after a second look', async () => {
     const { run, titles } = setUp();
     await run([acme], { 'greenhouse/acme': [posting('1')] });
