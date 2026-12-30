@@ -67,7 +67,7 @@ export function SearchForm({ query, place, choices, onSearch, children }: Search
         <Dropdown choice={place} label="Place" look="bar" onChange={onChange} />
         <button
           type="submit"
-          class="h-11 rounded-[9px] bg-ink px-6 font-[560] text-wall transition-opacity hover:opacity-85"
+          class="h-11 rounded-[9px] bg-lamp px-6 font-[560] text-on-lamp transition-[filter] hover:brightness-108"
         >
           Search
         </button>
