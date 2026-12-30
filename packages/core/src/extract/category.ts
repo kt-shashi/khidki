@@ -1,4 +1,4 @@
-import type { Category } from '../job.ts';
+import type { Category } from '../vocabulary.ts';
 
 /** First match wins, so narrow crafts come before the broad ones that share their words. */
 // prettier-ignore

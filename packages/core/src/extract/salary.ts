@@ -1,4 +1,4 @@
-import type { Salary, SalaryPeriod } from '../job.ts';
+import type { Salary, SalaryPeriod } from '../vocabulary.ts';
 
 const LAKH = 100_000;
 const CRORE = 10_000_000;

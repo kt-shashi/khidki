@@ -1,4 +1,4 @@
-import type { Level } from '../job.ts';
+import type { Level } from '../vocabulary.ts';
 
 export interface Experience {
   minYears: number | null;

@@ -1,4 +1,4 @@
-import type { Highlights } from '../job.ts';
+import type { Highlights } from '../vocabulary.ts';
 import { hasContactDetails } from '../text/contact.ts';
 import type { Block } from '../text/html.ts';
 
