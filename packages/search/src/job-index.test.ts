@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { JobIndex, type JobFilters } from './job-index.ts';
 
 const NOW = new Date('2026-12-30T06:00:00.000Z');
-const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
+const daysAgo = (days: number) => NOW.getTime() - days * 86_400_000;
 
 let made = 0;
 const job = (overrides: Partial<JobCard> = {}): JobCard => ({

@@ -42,7 +42,7 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
       <Facts facts={[formatExperience(job), job.salary && formatSalary(job.salary)]} />
       <time
         class="job-age"
-        datetime={job.listedAt}
+        datetime={new Date(job.listedAt).toISOString()}
         title={`${found} ${formatAgo(job.listedAt, now)}`}
         data-age={found.toLowerCase()}
         data-new={isNew(job.listedAt, now) || undefined}

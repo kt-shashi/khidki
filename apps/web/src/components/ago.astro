@@ -4,11 +4,11 @@ import { formatAgo } from '@/lib/format';
 
 /** How long ago something was, in words. `browser/ages.ts` keeps it true after the build. */
 interface Props {
-  time: string;
+  time: string | number;
 }
 const { time } = Astro.props;
 ---
 
-<time datetime={time} data-age="words">
+<time datetime={new Date(time).toISOString()} data-age="words">
   {formatAgo(time, builtAt)}
 </time>
