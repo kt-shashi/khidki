@@ -1,44 +1,22 @@
 import { z } from 'zod';
-
-/** Where a job can be done from, seen from India. Jobs that fit none of these are never stored. */
-export const SCOPES = ['india', 'remote-india', 'remote-apac', 'remote-worldwide'] as const;
-export type Scope = (typeof SCOPES)[number];
-
-export const WORK_MODES = ['onsite', 'hybrid', 'remote'] as const;
-export type WorkMode = (typeof WORK_MODES)[number];
-
-export const LEVELS = ['intern', 'fresher', 'mid', 'senior', 'lead'] as const;
-export type Level = (typeof LEVELS)[number];
-
-export const EMPLOYMENT_TYPES = ['full-time', 'part-time', 'contract', 'internship', 'temporary'] as const;
-export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
-
-export const CATEGORIES = [
-  'engineering',
-  'data',
-  'product',
-  'design',
-  'marketing',
-  'sales',
-  'support',
-  'finance',
-  'people',
-  'operations',
-  'legal',
-  'other',
-] as const;
-export type Category = (typeof CATEGORIES)[number];
-
-export const SALARY_PERIODS = ['year', 'month', 'hour'] as const;
-export type SalaryPeriod = (typeof SALARY_PERIODS)[number];
+import {
+  SALARY_PERIODS,
+  WORK_MODES,
+  type Category,
+  type EmploymentType,
+  type Highlights,
+  type Level,
+  type Salary,
+  type Scope,
+  type WorkMode,
+} from './vocabulary.ts';
 
 export const salarySchema = z.object({
   min: z.number().positive().nullable(),
   max: z.number().positive().nullable(),
   currency: z.string().length(3),
   period: z.enum(SALARY_PERIODS),
-});
-export type Salary = z.infer<typeof salarySchema>;
+}) satisfies z.ZodType<Salary>;
 
 /**
  * What a connector hands over: the source's own words, barely touched.
@@ -65,13 +43,6 @@ export const rawJobSchema = z.object({
   expiresAt: z.iso.datetime({ offset: true }).nullish(),
 });
 export type RawJob = z.input<typeof rawJobSchema>;
-
-/** Short, attributed extracts. The full text stays with the employer. */
-export interface Highlights {
-  summary: string | null;
-  duties: string[];
-  requirements: string[];
-}
 
 /** A job that passed every rule and is ready to be stored. */
 export interface Job {

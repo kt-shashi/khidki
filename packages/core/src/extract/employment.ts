@@ -1,4 +1,4 @@
-import type { EmploymentType } from '../job.ts';
+import type { EmploymentType } from '../vocabulary.ts';
 
 const RULES: readonly [EmploymentType, RegExp][] = [
   ['internship', /\bintern(?:s|ship)?\b/i],

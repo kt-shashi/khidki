@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Scope } from './job.ts';
+import type { Scope } from './vocabulary.ts';
 
 const ID_LENGTH = 12;
 

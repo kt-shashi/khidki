@@ -1,3 +1,4 @@
+export * from './vocabulary.ts';
 export * from './job.ts';
 export { normalizeJob, type NormalizeContext, type NormalizeResult } from './normalize.ts';
 export { companyKey, jobFingerprint, jobId } from './identity.ts';

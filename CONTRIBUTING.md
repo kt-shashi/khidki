@@ -14,13 +14,13 @@ npm run dev                       # http://localhost:3000
 
 ## Common changes
 
-| To                                              | Go to                                                                                                     |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Add an employer                                 | [`data/boards`](data/boards/README.md). One line, no code                                                 |
-| Teach it a city or an old city name             | [`cities.ts`](packages/core/src/location/cities.ts)                                                       |
-| Teach it a skill, or a short form such as "SDE" | [`skills.ts`](packages/core/src/extract/skills.ts), [`synonyms.ts`](packages/core/src/search/synonyms.ts) |
-| Fix a job filed under the wrong field           | [`category.ts`](packages/core/src/extract/category.ts)                                                    |
-| Add a whole new source                          | [Architecture: adding a source](docs/architecture.md#adding-a-source)                                     |
+| To                                              | Go to                                                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Add an employer                                 | [`data/boards`](data/boards/README.md). One line, no code                                            |
+| Teach it a city or an old city name             | [`cities.ts`](packages/core/src/location/cities.ts)                                                  |
+| Teach it a skill, or a short form such as "SDE" | [`skills.ts`](packages/core/src/extract/skills.ts), [`synonyms.ts`](packages/search/src/synonyms.ts) |
+| Fix a job filed under the wrong field           | [`category.ts`](packages/core/src/extract/category.ts)                                               |
+| Add a whole new source                          | [Architecture: adding a source](docs/architecture.md#adding-a-source)                                |
 
 When you fix something that was read wrongly, add the real wording to the test beside it. That keeps it fixed.
 
