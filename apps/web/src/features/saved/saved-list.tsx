@@ -1,28 +1,27 @@
-'use client';
-
-import type { Route } from 'next';
-import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import type { JobIndex } from '@khidki/search';
+import { useEffect, useState } from 'preact/hooks';
+import { savedJobs } from '@/browser/saved-jobs';
 import { CheckIcon } from '@/components/icons';
+import { loadIndex } from '@/features/search/load-index';
 import { formatAgo } from '@/lib/format';
+import { to } from '@/lib/links';
 import type { SavedJob } from './store';
-import { useSaved } from './use-saved';
-
-const noSubscription = () => () => undefined;
 
 export function SavedList() {
-  const { jobs, toggle, markApplied } = useSaved();
-  // The server cannot see what is saved. Say nothing until the browser has looked.
-  const ready = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
-  if (!ready) return null;
+  const [jobs, setJobs] = useState(savedJobs.all);
+  const [index, setIndex] = useState<JobIndex | null>(null);
 
-  if (jobs.length === 0) {
+  useEffect(() => savedJobs.watch(() => setJobs(savedJobs.all())), []);
+
+  // Closed jobs lose their page, so look up which are still listed. Without an answer, assume all are.
+  const any = jobs.length > 0;
+  useEffect(() => {
+    if (any) loadIndex().then(setIndex, () => undefined);
+  }, [any]);
+
+  if (!any) {
     return (
-      <p className="border-t border-line pt-8 text-soft">
+      <p class="border-t border-line pt-8 text-soft">
         Nothing saved yet. Use the bookmark beside a job to keep it here.
       </p>
     );
@@ -32,20 +31,15 @@ export function SavedList() {
     ['Applied', jobs.filter((job) => job.appliedAt)],
   ];
   return (
-    <div className="space-y-12">
+    <div class="space-y-12">
       {groups
         .filter(([, listed]) => listed.length > 0)
         .map(([title, listed]) => (
           <section key={title} aria-label={title}>
-            <h2 className="pb-3 text-[0.94rem] text-faint">{title}</h2>
-            <ul className="border-b border-line">
+            <h2 class="pb-3 text-[0.94rem] text-faint">{title}</h2>
+            <ul class="border-b border-line">
               {listed.map((job) => (
-                <SavedRow
-                  key={job.id}
-                  job={job}
-                  onRemove={() => toggle(job)}
-                  onApplied={(applied) => markApplied(job, applied)}
-                />
+                <SavedRow key={job.id} job={job} closed={index !== null && !index.find(job.id)} />
               ))}
             </ul>
           </section>
@@ -54,43 +48,46 @@ export function SavedList() {
   );
 }
 
-interface SavedRowProps {
-  job: SavedJob;
-  onRemove: () => void;
-  onApplied: (applied: boolean) => void;
-}
-
-function SavedRow({ job, onRemove, onApplied }: SavedRowProps) {
+function SavedRow({ job, closed }: { job: SavedJob; closed: boolean }) {
   const now = new Date();
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4">
-      <div className="min-w-0 flex-1 basis-72">
-        <h3 className="text-[1.06rem] leading-snug font-[560] tracking-[-0.008em]">
-          <Link
-            href={job.href as Route}
-            className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-faint"
-          >
-            {job.title}
-          </Link>
+    <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-4">
+      <div class="min-w-0 flex-1 basis-72">
+        <h3 class="text-[1.06rem] leading-snug font-[560] tracking-[-0.008em]">
+          {closed ? (
+            <span class="text-soft">{job.title}</span>
+          ) : (
+            <a
+              href={to(job.path as `/${string}`)}
+              class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-faint"
+            >
+              {job.title}
+            </a>
+          )}
         </h3>
-        <p className="mt-0.5 text-[0.94rem] text-soft">
+        <p class="mt-0.5 text-[0.94rem] text-soft">
           {job.company} · {job.place} ·{' '}
           {job.appliedAt
             ? `applied ${formatAgo(job.appliedAt, now)}`
             : `saved ${formatAgo(job.savedAt, now)}`}
+          {closed && ' · no longer listed'}
         </p>
       </div>
-      <div className="flex items-center gap-5 text-[0.94rem] text-soft">
+      <div class="flex items-center gap-5 text-[0.94rem] text-soft">
         <button
           type="button"
           aria-pressed={Boolean(job.appliedAt)}
-          onClick={() => onApplied(!job.appliedAt)}
-          className="flex items-center gap-1.5 py-1 transition-colors hover:text-ink"
+          onClick={() => savedJobs.markApplied(job, !job.appliedAt)}
+          class="flex items-center gap-1.5 py-1 transition-colors hover:text-ink"
         >
-          <CheckIcon className="size-4" />
+          <CheckIcon class="size-4" />
           {job.appliedAt ? 'Not applied after all' : 'I applied'}
         </button>
-        <button type="button" onClick={onRemove} className="py-1 transition-colors hover:text-ink">
+        <button
+          type="button"
+          onClick={() => savedJobs.toggle(job)}
+          class="py-1 transition-colors hover:text-ink"
+        >
           Remove
         </button>
       </div>

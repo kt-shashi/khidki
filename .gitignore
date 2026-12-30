@@ -2,11 +2,10 @@
 node_modules/
 
 # Build output
-.next/
 dist/
+.astro/
 coverage/
 *.tsbuildinfo
-next-env.d.ts
 
 # Local data: the job database is built by the ingester, never committed
 data/*.db

@@ -1,21 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { choicesFor, placeChoice } from './choices';
 import { describeSearch } from './describe';
-import { isFiltered, parseSearch, searchHref } from './filters';
+import { isFiltered, parseSearch, searchPath } from './filters';
 import { PORTALS, portalHref } from './portals';
+
+const read = (query: string) => parseSearch(new URLSearchParams(query));
 
 describe('parseSearch', () => {
   it('reads every filter from an address', () => {
-    expect(
-      parseSearch({
-        q: ' react ',
-        place: 'delhi-ncr',
-        mode: 'hybrid',
-        field: 'data',
-        level: 'fresher',
-        within: '7',
-        page: '3',
-      }),
-    ).toEqual({
+    expect(read('?q=+react+&place=delhi-ncr&mode=hybrid&field=data&level=fresher&within=7&page=3')).toEqual({
       filters: {
         query: 'react',
         market: 'delhi-ncr',
@@ -29,29 +22,23 @@ describe('parseSearch', () => {
   });
 
   it('ignores what it does not know', () => {
-    const { filters, page } = parseSearch({
-      place: 'atlantis',
-      mode: 'telepathy',
-      within: '9999',
-      page: '-2',
-      x: 'y',
-    });
+    const { filters, page } = read('?place=atlantis&mode=telepathy&within=9999&page=-2&x=y');
     expect(isFiltered(filters)).toBe(false);
     expect(page).toBe(1);
   });
 
   it('takes the first of repeated values and caps long ones', () => {
-    expect(parseSearch({ q: ['a', 'b'] }).filters.query).toBe('a');
-    expect(parseSearch({ q: 'x'.repeat(500) }).filters.query).toHaveLength(120);
+    expect(read('?q=a&q=b').filters.query).toBe('a');
+    expect(read(`?q=${'x'.repeat(500)}`).filters.query).toHaveLength(120);
   });
 });
 
 it('writes addresses that read back as the same search', () => {
   const filters = { query: 'c++ & rust', market: 'pune', postedWithinDays: 3 };
-  const href = searchHref(filters, 2);
-  const params = Object.fromEntries(new URL(href, 'https://x.test').searchParams);
-  expect(parseSearch(params)).toMatchObject({ filters, page: 2 });
-  expect(searchHref({})).toBe('/');
+  const path = searchPath(filters, 2);
+  expect(path).toMatch(/^\/search\/\?/);
+  expect(read(path.replace('/search/', ''))).toMatchObject({ filters, page: 2 });
+  expect(searchPath({})).toBe('/search/');
 });
 
 it.each([
@@ -63,6 +50,25 @@ it.each([
   [{ workMode: 'onsite', category: 'people' } as const, 3, '3 in-office people and HR jobs'],
 ])('says a search back in plain words: %o', (filters, total, expected) => {
   expect(describeSearch(filters, total)).toBe(expected);
+});
+
+it('describes a search before the jobs are counted', () => {
+  expect(describeSearch({ query: 'react', workMode: 'hybrid' }, null)).toBe('Hybrid jobs for “react”');
+  expect(describeSearch({}, null)).toBe('Jobs');
+});
+
+describe('the choices of the search form', () => {
+  it('name places with their jobs, and keep the chosen one at zero', () => {
+    const { value, options } = placeChoice('pune', [{ market: 'delhi-ncr', jobs: 1234 }]);
+    expect(value).toBe('pune');
+    expect(options.map(({ label }) => label)).toEqual(['Delhi NCR (1,234)', 'Pune (0)']);
+    expect(placeChoice(undefined, []).options).toEqual([]);
+  });
+
+  it('remember what was chosen', () => {
+    const values = choicesFor({ category: 'data', postedWithinDays: 7 }).map(({ value }) => value);
+    expect(values).toEqual(['data', '', '', '7']);
+  });
 });
 
 describe('links to other sites', () => {

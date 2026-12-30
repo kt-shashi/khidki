@@ -20,7 +20,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const file = join(ROOT, '.env');
   if (existsSync(file)) process.loadEnvFile(file);
 
-  const settings = envSchema.parse(env);
+  // An empty line in .env, or a setting left blank on GitHub, means "not set".
+  const settings = envSchema.parse(
+    Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')),
+  );
   const dataDirectory = join(ROOT, 'data');
   return {
     dataDirectory,

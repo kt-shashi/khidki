@@ -1,0 +1,43 @@
+---
+/**
+ * Light from a window, falling across the top corner of the page. Decoration only.
+ * It is placed against the page itself, so it passes behind the header, and is
+ * cut off at the edge of the window, so it never makes the page wider.
+ */
+interface Props {
+  faint?: boolean;
+}
+const { faint = false } = Astro.props;
+const PANES = [0, 186, 372].flatMap((y) => [0, 166].map((x) => ({ x, y })));
+---
+
+<div
+  aria-hidden="true"
+  class:list={[
+    'window-light pointer-events-none absolute inset-x-0 top-0 -z-10 h-[37rem] overflow-hidden',
+    { faint },
+  ]}
+>
+  <div class="relative mx-auto max-w-5xl">
+    <svg
+      viewBox="0 0 700 620"
+      class="absolute top-0 right-[-19rem] w-[41rem] animate-daybreak mask-b-from-45% mask-b-to-95% sm:right-[-6rem]"
+    >
+      <defs>
+        {/* One gradient across the whole window, so the beam fades as a single piece of light. */}
+        <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="540">
+          <stop offset="0" stop-color="var(--beam)"></stop>
+          <stop offset="1" stop-color="var(--beam)" stop-opacity="0.25"></stop>
+        </linearGradient>
+        <filter id="penumbra" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="4.5"></feGaussianBlur>
+        </filter>
+      </defs>
+      <g fill="url(#beam)" filter="url(#penumbra)">
+        {PANES.map(({ x, y }) => (
+          <rect x={x} y={y} width="150" height="170" />
+        ))}
+      </g>
+    </svg>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+---
+import type { ListedJob } from '@khidki/core/browser';
+import { ArrowOutIcon, BookmarkIcon, CheckIcon } from '@/components/icons';
+import { aboutJob } from '@/features/saved/save-job';
+import { jobPath } from './job-path';
+
+/** Apply on the source's own page, and keep a private note of having done so. */
+interface Props {
+  job: ListedJob;
+  place: string;
+}
+const { job, place } = Astro.props;
+const host = new URL(job.applyUrl).host.replace(/^www\./, '');
+const about = aboutJob({
+  id: job.id,
+  path: jobPath(job),
+  title: job.title,
+  company: job.company.name,
+  place,
+});
+const QUIET = 'flex h-12 items-center gap-2 rounded-[11px] border px-5 transition-colors';
+---
+
+<apply-panel class="mt-8 block" {...about}>
+  <div class="flex flex-wrap gap-2.5">
+    {/* No "nofollow": the job boards ask for an ordinary link in return for their data. */}
+    <a
+      href={job.applyUrl}
+      target="_blank"
+      rel="noopener"
+      class="flex h-12 items-center gap-2 rounded-[11px] bg-ink pr-5 pl-6 text-[1.06rem] font-[560] text-wall transition-opacity hover:opacity-85"
+    >
+      Apply
+      <ArrowOutIcon class="size-[1.1rem]" />
+    </a>
+    <button
+      type="button"
+      data-act="save"
+      aria-pressed="false"
+      class:list={[QUIET, 'border-line bg-field hover:border-faint']}
+    >
+      <BookmarkIcon class="size-[1.1rem]" />
+      <span>Save</span>
+    </button>
+    <button
+      type="button"
+      data-act="applied"
+      aria-pressed="false"
+      class:list={[
+        QUIET,
+        'border-transparent text-soft hover:text-ink aria-pressed:bg-[color-mix(in_srgb,var(--beam)_28%,transparent)] aria-pressed:text-ink',
+      ]}
+    >
+      <CheckIcon class="size-[1.1rem]" />
+      <span>Mark as applied</span>
+    </button>
+  </div>
+  <p class="mt-3 text-[0.9rem] text-faint">Opens {host} in a new tab.</p>
+</apply-panel>

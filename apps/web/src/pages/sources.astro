@@ -1,0 +1,88 @@
+---
+import { SOURCES } from '@khidki/core';
+import { sources } from '@/build/catalogue';
+import Ago from '@/components/ago.astro';
+import PageIntro from '@/components/page-intro.astro';
+import Prose from '@/components/prose.astro';
+import Page from '@/layouts/page.astro';
+import { plural } from '@/lib/format';
+
+const longDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' });
+const formatDate = (day: string) => longDate.format(new Date(`${day}T00:00:00Z`));
+const entries = SOURCES.map((source) => ({ ...source, read: sources.get(source.id) }));
+---
+
+<Page
+  title="Sources"
+  description="Every place Khidki reads jobs from, and what each publisher says about reuse."
+>
+  <PageIntro title="Sources">
+    <p>
+      Khidki reads only places that make their jobs public for this. Each entry quotes the publisher on reuse,
+      word for word.
+    </p>
+  </PageIntro>
+
+  <ul class="max-w-3xl border-b border-line">
+    {entries.map(({ name, kind, homepage, permission, practice, read }) => (
+      <li class="border-t border-line py-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 class="text-xl font-[560]">
+            <a
+              href={homepage}
+              class="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-faint"
+            >
+              {name}
+            </a>
+          </h2>
+          <p class="text-[0.94rem] text-faint">
+            {read ? plural(read.openJobs, 'job') : 'Not read yet'}
+            {read && kind === 'employer' && ` from ${plural(read.boards, 'employer page')}`}
+            {read?.lastSuccessAt && (
+              <>
+                , read <Ago time={read.lastSuccessAt} />
+              </>
+            )}
+          </p>
+        </div>
+        <blockquote cite={permission.url} class="mt-3 max-w-2xl leading-relaxed">
+          “{permission.words}”
+        </blockquote>
+        <p class="mt-2 text-[0.94rem] text-soft">
+          <a href={permission.url} class="underline decoration-1 underline-offset-4">
+            Read there
+          </a>{' '}
+          on {formatDate(permission.checked)}. {practice}
+        </p>
+      </li>
+    ))}
+  </ul>
+
+  <Prose>
+    <h2>Rules for reading</h2>
+    <ul>
+      <li>Follow each site’s robots.txt, and stop when a site refuses.</li>
+      <li>Never sign in, solve a CAPTCHA or work around a block.</li>
+      <li>Read slowly, and ask only for what has changed.</li>
+      <li>Keep a short extract. The full text stays with the employer.</li>
+      <li>Drop any line that holds a phone number or an email address.</li>
+    </ul>
+
+    <h2>Thanks</h2>
+    <p>
+      Many employer pages were found through two open directories, both under{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: the{' '}
+      <a href="https://github.com/storesignalhq/ats-job-boards">StoreSignal ATS job boards directory</a>, and
+      the{' '}
+      <a href="https://datahub.io/lastroundai-hiring-data/lastroundai-hiring-data/ats-directory">
+        LastRound AI company directory
+      </a>
+      , a companion to its{' '}
+      <a href="https://datahub.io/lastroundai-hiring-data/lastroundai-hiring-data/pay-transparency">
+        pay transparency study
+      </a>
+      . Khidki kept the employers with jobs for India. The typeface is{' '}
+      <a href="https://github.com/EkType/Anek">Anek</a>, by Ek Type in Mumbai.
+    </p>
+  </Prose>
+</Page>

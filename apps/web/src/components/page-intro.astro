@@ -1,0 +1,18 @@
+---
+import WindowLight from './window-light.astro';
+
+/** The top of every page that is not a list of jobs or a job. */
+interface Props {
+  title: string;
+}
+---
+
+<WindowLight faint />
+<div class="mt-10 mb-12 max-w-2xl sm:mt-16">
+  <h1 class="text-[clamp(2.2rem,6vw,3.4rem)] leading-[1.02] font-[560] tracking-[-0.03em]">
+    {Astro.props.title}
+  </h1>
+  <div class="mt-5 text-[1.13rem] leading-relaxed text-soft">
+    <slot />
+  </div>
+</div>
