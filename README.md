@@ -17,7 +17,7 @@ npm run dev                       # http://localhost:3000
 
 ## More
 
-[Put it online](docs/running-it.md) · [How it works](docs/architecture.md) · [Indian law](docs/legal/india.md) ·
+[Use it from your own tools or AI agent](docs/api.md) · [Put it online](docs/running-it.md) · [How it works](docs/architecture.md) · [Indian law](docs/legal/india.md) ·
 [Contribute](CONTRIBUTING.md)
 
 Code under the [MIT licence](LICENSE). Job postings belong to the employers who wrote them.

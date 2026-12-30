@@ -47,7 +47,10 @@ export default tseslint.config(
   { files: ['**/*.js', '**/*.mjs'], ...tseslint.configs.disableTypeChecked },
 
   // Command-line tools talk to people through the terminal.
-  { files: ['apps/ingest/src/**', 'apps/web/scripts/**'], rules: { 'no-console': 'off' } },
+  {
+    files: ['apps/ingest/src/**', 'apps/web/scripts/**', 'apps/api/src/cli.ts'],
+    rules: { 'no-console': 'off' },
+  },
 
   // Copied into pages as it is, so it has to suit browsers of any age.
   {
@@ -89,6 +92,11 @@ export default tseslint.config(
     ['packages/sources/**'],
     ['@khidki/db', '@khidki/search', '@khidki/ingest', '@khidki/web'],
     'sources may only depend on core.',
+  ),
+  forbid(
+    ['apps/api/**'],
+    ['@khidki/db', '@khidki/sources', '@khidki/ingest', '@khidki/web'],
+    'The API reads the public site, like anyone else. It has no database and reads no feeds.',
   ),
   forbid(
     ['apps/web/**'],
