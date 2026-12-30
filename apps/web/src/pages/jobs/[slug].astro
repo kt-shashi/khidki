@@ -36,7 +36,7 @@ const facts = [
     : null,
 ].filter((fact) => fact !== null);
 
-const age = (builtAt.getTime() - Date.parse(job.listedAt)) / 86_400_000;
+const age = (builtAt.getTime() - job.listedAt) / 86_400_000;
 const similar = index.similarTo(job.id, SIMILAR_JOBS);
 const summary = job.highlights.summary ?? `An opening at ${job.company.name}, with a link to the original.`;
 const description = `${facts.join(' · ')}. ${summary}`.slice(0, 200);

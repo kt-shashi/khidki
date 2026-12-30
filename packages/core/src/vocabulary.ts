@@ -63,8 +63,8 @@ export interface JobCard {
   employmentType: EmploymentType | null;
   salary: Salary | null;
   skills: string[];
-  /** ISO timestamp the listing is sorted by. */
-  listedAt: string;
+  /** When it was listed, in milliseconds since 1970. Lists are sorted by this. */
+  listedAt: number;
   /** False when the source gives no date and `listedAt` is when Khidki first saw the job. */
   dateIsStated: boolean;
 }
