@@ -1,6 +1,6 @@
 import type { Job } from '@khidki/core';
 import { expect, it } from 'vitest';
-import { Catalogue } from './catalogue.ts';
+import { Catalogue, LISTED_FOR_DAYS } from './catalogue.ts';
 import { openDatabase } from './connection.ts';
 import { JobStore } from './job-store.ts';
 
@@ -45,7 +45,7 @@ function open(...jobs: Job[]) {
   });
   store.markDuplicates();
   store.shareTheDay();
-  return { catalogue: new Catalogue(db), store };
+  return { catalogue: new Catalogue(db, NOW), store };
 }
 
 it('gives everything a page shows', () => {
@@ -100,6 +100,27 @@ it('leaves out jobs that have closed, and counts the rest', () => {
   });
   expect(catalogue.jobs().map(({ id }) => id)).toEqual(['a']);
   expect(catalogue.totals()).toEqual({ openJobs: 1, companies: 1 });
+});
+
+it('stops showing a job when it grows old, and shows it again when it is posted afresh', () => {
+  const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
+  const jobs = [
+    job('young', { postedAt: daysAgo(LISTED_FOR_DAYS - 1) }),
+    job('old', { postedAt: daysAgo(LISTED_FOR_DAYS + 1) }),
+  ];
+  const { catalogue, store } = open(...jobs);
+  expect(catalogue.jobs().map(({ id }) => id)).toEqual(['young']);
+  expect(catalogue.totals().openJobs).toBe(1);
+
+  store.saveBoard({
+    source: 'greenhouse',
+    board: 'acme',
+    coverage: 'complete',
+    feedSize: 1,
+    jobs: [job('old', { postedAt: daysAgo(0) })],
+    readAt: NOW,
+  });
+  expect(catalogue.jobs().map(({ id }) => id)).toContain('old');
 });
 
 it('says how each source is doing', () => {
