@@ -61,7 +61,10 @@ describe('the choices of the search form', () => {
   it('name places with their jobs, and keep the chosen one at zero', () => {
     const { value, options } = placeChoice('pune', [{ market: 'delhi-ncr', jobs: 1234 }]);
     expect(value).toBe('pune');
-    expect(options.map(({ label }) => label)).toEqual(['Delhi NCR (1,234)', 'Pune (0)']);
+    expect(options.map(({ label, count }) => [label, count])).toEqual([
+      ['Delhi NCR', '1,234'],
+      ['Pune', '0'],
+    ]);
     expect(placeChoice(undefined, []).options).toEqual([]);
   });
 

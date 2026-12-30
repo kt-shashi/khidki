@@ -1,0 +1,177 @@
+/*
+ * Dropdowns. The closed control is styled everywhere. The open list is styled
+ * where the browser allows it, and is the browser's or phone's own elsewhere.
+ */
+.dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.dropdown:hover,
+.dropdown[data-chosen] {
+  color: var(--ink);
+}
+.dropdown select {
+  appearance: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dropdown option {
+  background: var(--field);
+  color: var(--ink);
+}
+.dropdown > svg {
+  position: absolute;
+  right: 0.7rem;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  transition: rotate 0.2s;
+}
+
+.dropdown-bar {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.dropdown-bar select {
+  outline-offset: -4px;
+  padding-inline: 0.75rem 2.25rem;
+  width: 100%;
+  height: 3rem;
+}
+
+.dropdown-pill {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--field);
+}
+.dropdown-pill:hover {
+  border-color: var(--faint);
+}
+.dropdown-pill[data-chosen] {
+  border-color: var(--light);
+  background: color-mix(in srgb, var(--light) 16%, var(--field));
+}
+.dropdown-pill select {
+  field-sizing: content;
+  border-radius: 99px;
+  padding-inline: 1rem 2.1rem;
+  max-width: 14rem;
+  height: 2.25rem;
+}
+
+@media (width >= 40rem) {
+  .dropdown-bar {
+    flex: none;
+    width: 13.5rem;
+  }
+}
+
+@supports (appearance: base-select) {
+  .dropdown select,
+  .dropdown ::picker(select) {
+    appearance: base-select;
+  }
+  .dropdown select {
+    align-items: center;
+    border-width: 0;
+    background: none;
+    min-height: 0;
+  }
+  .dropdown select::picker-icon {
+    display: none;
+  }
+  .dropdown:has(select:open) > svg {
+    rotate: 180deg;
+  }
+
+  .dropdown ::picker(select) {
+    /* Below the control wherever it fits, so that it does not cover what is being read. */
+    position-try-order: normal;
+    margin-block: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--field);
+    padding: 0.35rem;
+    min-width: max(anchor-size(width), 13rem);
+    max-height: min(20.5rem, 60dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: var(--float);
+    color: var(--ink);
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+    opacity: 0;
+    translate: 0 -0.35rem;
+    transition:
+      opacity 0.14s,
+      translate 0.14s,
+      display 0.14s allow-discrete,
+      overlay 0.14s allow-discrete;
+  }
+  .dropdown select:open::picker(select) {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .dropdown select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.35rem;
+    }
+  }
+
+  .dropdown option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-radius: 0.6rem;
+    background: none;
+    padding: 0.35rem 0.7rem;
+    min-height: 2.35rem;
+    font-size: 0.97rem;
+  }
+  .dropdown option:hover,
+  .dropdown option:focus-visible {
+    outline: none;
+    background: var(--hover);
+  }
+  .dropdown option:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--faint);
+  }
+  .dropdown option:checked {
+    background: color-mix(in srgb, var(--light) 18%, transparent);
+    font-weight: 560;
+  }
+
+  /* How many jobs there are, at the far end of the row. */
+  .dropdown option[data-count]::after {
+    margin-left: auto;
+    padding-left: 1rem;
+    color: var(--soft);
+    font-weight: 400;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+    content: attr(data-count);
+  }
+  .dropdown option::checkmark {
+    order: 1;
+    margin-left: auto;
+    border: solid var(--ink);
+    border-width: 0 1.75px 1.75px 0;
+    width: 0.36rem;
+    height: 0.68rem;
+    content: '';
+    rotate: 40deg;
+    translate: -0.15rem -0.1rem;
+  }
+  .dropdown option:not(:checked)::checkmark,
+  .dropdown option[data-count]::checkmark {
+    display: none;
+  }
+}
