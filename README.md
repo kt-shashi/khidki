@@ -25,7 +25,7 @@ _Khidki_ is Hindi for window. On 30 December 2026 it showed 10,825 jobs from 1,5
   there.
 - **Costs nothing to run.** GitHub reads the feeds three times a day, builds plain pages and serves them. There is no server.
 
-![A job page in the dark theme: what the job is, when it was posted, and a button to apply at the source](docs/images/job-dark.png)
+![A job page in the dark theme: what the job is, a button to apply at the source, and similar jobs beside it](docs/images/job-dark.png)
 
 ## Try it
 

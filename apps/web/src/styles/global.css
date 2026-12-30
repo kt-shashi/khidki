@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './jobs.css' layer(components);
+@import './prose.css' layer(components);
 
 /* Anek, drawn by Ek Type in Mumbai. */
 @font-face {
@@ -98,6 +99,21 @@
       opacity: 0;
       translate: 2rem 0;
     }
+  }
+}
+
+/* Pages use nearly the whole window, up to a size where a row of a list is still easy to follow. */
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
   }
 }
 
