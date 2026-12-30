@@ -33,11 +33,11 @@ seconds. Later reads ask only for changes: on a second read, 295 of 296 Ashby bo
    | `CRAWLER_USER_AGENT` | `KhidkiBot/0.1 (+https://you.github.io/khidki/sources/)`, so that publishers can see who is reading |
 
 3. **Switch on Pages.** Under **Settings → Pages**, set **Source** to **GitHub Actions**.
-4. **Start the first run.** Under **Actions → Publish**, press **Run workflow**. After about fifteen minutes the site is at
+4. **Start the first run.** Under **Actions → Publish**, press **Run workflow**. After about ten minutes the site is at
    `https://<your name>.github.io/<repository>/`.
 
 To rehearse before going public, run the same workflow with **trial** ticked. It reads the feeds and builds the site, but puts
-nothing online. A private repository has about 2,000 free minutes a month, and one trial takes about fifteen.
+nothing online. A private repository has about 2,000 free minutes a month, and one trial takes about nine.
 
 ## Keeping it going
 
