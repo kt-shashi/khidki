@@ -72,8 +72,7 @@ const description = `${facts.join(' · ')}. ${summary}`.slice(0, 200);
         ))}
       </ul>
       <p class="mt-3 text-[0.94rem] text-faint">
-        {job.dateIsStated ? 'Posted' : 'Found'} <Ago time={job.listedAt} />, last seen open{' '}
-        <Ago time={job.lastSeenAt} />
+        {job.dateIsStated ? 'Posted' : 'Found'} <Ago time={job.listedAt} />
       </p>
       {age > OLD_AFTER_DAYS && (
         <p class="mt-3 max-w-xl text-[0.94rem] text-soft">

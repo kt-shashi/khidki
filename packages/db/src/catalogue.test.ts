@@ -68,6 +68,8 @@ it('gives everything a page shows', () => {
     listedAt: NOW.getTime(),
     dateIsStated: false,
     credit: null,
+    verified: true,
+    liveCheck: { url: expect.stringContaining('boards-api.greenhouse.io') as string },
     source: 'greenhouse',
     url: 'https://jobs.example/a',
     applyUrl: 'https://jobs.example/a/apply',

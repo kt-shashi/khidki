@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import preact from '@astrojs/preact';
+import { LIVE_CHECK_ORIGINS } from '@khidki/core';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { squeeze } from './src/build/squeeze.ts';
@@ -34,6 +35,8 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "img-src 'self' data:",
+        // A job's page asks its hiring system whether the job is still open.
+        `connect-src 'self' ${LIVE_CHECK_ORIGINS.join(' ')}`,
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

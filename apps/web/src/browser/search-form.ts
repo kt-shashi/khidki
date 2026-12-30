@@ -12,8 +12,10 @@ import { mySearch } from './my-search';
 for (const form of document.querySelectorAll<HTMLFormElement>('form[data-plain]')) {
   // Choosing a place or a filter is enough. There is no need to press Search.
   form.addEventListener('change', (event) => {
-    if (event.target instanceof HTMLSelectElement) form.requestSubmit();
-    else followField(event.target);
+    const { target } = event;
+    const isSwitch = target instanceof HTMLInputElement && target.name === PARAMS.unverified;
+    if (target instanceof HTMLSelectElement || isSwitch) form.requestSubmit();
+    else followField(target);
   });
 
   // Several roles can be ticked in one go, so the search waits until their list closes.

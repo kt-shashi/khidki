@@ -1,4 +1,4 @@
-import { readRole, type Category } from '@khidki/core';
+import { liveCheckFor, readRole, type Category } from '@khidki/core';
 import {
   creditFor,
   type Highlights,
@@ -29,6 +29,8 @@ export interface Totals {
 export const LISTED_FOR_DAYS = 180;
 
 const DAY = 86_400_000;
+/** An employer's page that could not be read for this long no longer vouches for its jobs. */
+const TRUSTED_FOR = DAY;
 const LISTED = 'jobs.closed_at IS NULL AND jobs.duplicate = 0 AND jobs.listed_at >= :oldest';
 
 interface Row {
@@ -52,6 +54,9 @@ interface Row {
   postedAt: string | null;
   lastSeenAt: string;
   source: string;
+  board: string;
+  externalId: string;
+  direct: number;
   url: string;
   applyUrl: string;
   skills: string;
@@ -82,13 +87,14 @@ export class Catalogue {
            jobs.salary_min AS salaryMin, jobs.salary_max AS salaryMax,
            jobs.salary_currency AS salaryCurrency, jobs.salary_period AS salaryPeriod,
            jobs.listed_at AS listedAt, jobs.posted_at AS postedAt, jobs.last_seen_at AS lastSeenAt,
-           jobs.source, job_details.url, job_details.apply_url AS applyUrl,
+           jobs.source, jobs.board, jobs.external_id AS externalId, jobs.direct, job_details.url, job_details.apply_url AS applyUrl,
            job_details.skills, job_details.highlights
          FROM jobs JOIN companies ON companies.row = jobs.company JOIN job_details ON job_details.job = jobs.row
          WHERE ${LISTED} ORDER BY jobs.listed_day DESC, jobs.turn, jobs.listed_at DESC, jobs.row DESC`,
       )
       .all({ oldest: this.#oldest }) as unknown as Row[];
-    return rows.map((row) => toListedJob(row, cities.get(row.row) ?? []));
+    const trustedSince = this.#lastRead() - TRUSTED_FOR;
+    return rows.map((row) => toListedJob(row, cities.get(row.row) ?? [], trustedSince));
   }
 
   totals(): Totals {
@@ -112,6 +118,12 @@ export class Catalogue {
     return rows.map((row) => ({ ...row })) as unknown as SourceStats[];
   }
 
+  /** When any feed was last read. Measured from here, a pause in reading does not make every job suspect. */
+  #lastRead(): number {
+    const row = this.#db.prepare('SELECT max(last_success_at) AS at FROM boards').get();
+    return Date.parse((row?.['at'] as string | null) ?? '') || 0;
+  }
+
   #cities(): Map<number, string[]> {
     const cities = new Map<number, string[]>();
     for (const { job, city } of this.#db.prepare('SELECT job, city FROM job_cities').iterate()) {
@@ -123,7 +135,7 @@ export class Catalogue {
   }
 }
 
-function toListedJob(row: Row, cities: string[]): ListedJob {
+function toListedJob(row: Row, cities: string[], trustedSince: number): ListedJob {
   const skills = JSON.parse(row.skills) as string[];
   const { salaryMin, salaryMax, salaryCurrency, salaryPeriod } = row;
   return {
@@ -147,6 +159,8 @@ function toListedJob(row: Row, cities: string[]): ListedJob {
     listedAt: Date.parse(row.listedAt),
     dateIsStated: row.postedAt !== null,
     credit: creditFor(row.source),
+    verified: row.direct === 1 && Date.parse(row.lastSeenAt) >= trustedSince,
+    liveCheck: liveCheckFor(row),
     source: row.source,
     url: row.url,
     applyUrl: row.applyUrl,

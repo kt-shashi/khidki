@@ -18,6 +18,7 @@ export const PARAMS = {
   without: 'not',
   level: 'level',
   postedWithinDays: 'within',
+  unverified: 'all',
 } as const satisfies Partial<Record<keyof JobFilters, string>>;
 
 /** A whole field at once: `field=software` stands for every role in it. */
@@ -66,6 +67,7 @@ export function parseSearch(params: URLSearchParams): SearchState {
     without: read(PARAMS.without)?.slice(0, LONGEST_QUERY),
     level: oneOf(LEVELS, read(PARAMS.level)),
     postedWithinDays: WITHIN_DAYS.find((days) => days === within),
+    unverified: read(PARAMS.unverified) === '1' || undefined,
   };
   return { filters, page: Number.isInteger(page) && page > 1 ? page : 1 };
 }
@@ -86,6 +88,7 @@ export function searchPath(filters: JobFilters, page = 1): `/search/${string}` {
   for (const [key, name] of Object.entries(PARAMS)) {
     const value = filters[key as keyof typeof PARAMS];
     if (key === 'roles') writeRoles(params, filters.roles ?? []);
+    else if (value === true) params.set(name, '1');
     else if (value !== undefined && value !== '') params.set(name, String(value));
   }
   if (page > 1) params.set('page', String(page));

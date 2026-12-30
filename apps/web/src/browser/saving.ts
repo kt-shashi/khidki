@@ -1,4 +1,5 @@
 import type { JobToSave } from '@/features/saved/store';
+import { askWhetherOpen } from './live-check';
 import { savedJobs } from './saved-jobs';
 
 /** An element whose looks depend on what is saved. */
@@ -36,7 +37,7 @@ class SaveJob extends SavingElement {
   }
 }
 
-/** The buttons on a job's own page: keep it, and remember having applied. */
+/** The buttons on a job's own page: apply while it is open, keep it, and remember having applied. */
 class ApplyPanel extends SavingElement {
   override connectedCallback() {
     super.connectedCallback();
@@ -44,12 +45,28 @@ class ApplyPanel extends SavingElement {
     this.#button('applied')?.addEventListener('click', () =>
       savedJobs.markApplied(this.job, !savedJobs.find(this.job.id)?.appliedAt),
     );
+    void this.#check();
   }
 
   protected show() {
     const saved = savedJobs.find(this.job.id);
     this.#set('save', saved !== undefined, saved ? 'Saved' : 'Save');
     this.#set('applied', Boolean(saved?.appliedAt), saved?.appliedAt ? 'You applied' : 'Mark as applied');
+  }
+
+  /** Ask the employer's hiring system now, so that nobody follows a link to a closed job. */
+  async #check() {
+    const { check, find, system = '' } = this.dataset;
+    const status = this.querySelector<HTMLElement>('[data-status]');
+    if (!check || !status) return;
+    const answer = await askWhetherOpen(check, find);
+    if (answer === 'unknown') return;
+    status.dataset['status'] = answer;
+    status.textContent =
+      answer === 'open'
+        ? `Open. ${system} confirmed it just now.`
+        : 'Closed. The employer took this job down after we last looked.';
+    if (answer === 'closed') this.querySelectorAll('[data-apply]').forEach((part) => part.remove());
   }
 
   #button(act: string): HTMLButtonElement | null {

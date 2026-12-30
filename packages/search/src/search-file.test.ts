@@ -20,6 +20,7 @@ const jobs: JobCard[] = [
     listedAt: Date.parse('2026-12-30T06:00:00.000Z'),
     dateIsStated: true,
     credit: null,
+    verified: true,
   },
   {
     id: '000000000abc',
@@ -38,6 +39,7 @@ const jobs: JobCard[] = [
     listedAt: Date.parse('2025-06-01T06:30:00.000Z'),
     dateIsStated: false,
     credit: 'adzuna',
+    verified: false,
   },
 ];
 

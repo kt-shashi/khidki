@@ -29,7 +29,7 @@ interface Props {
 const { company, shown, page, pages } = Astro.props;
 const { name, slug, jobs, counted } = company;
 const count = counted > 0 ? plural(counted, 'open job') : 'Open jobs';
-const more = counted > 0 && counted < jobs.length ? ', and more through Adzuna' : '';
+const more = counted > 0 && counted < jobs.length ? ', and more that we cannot check' : '';
 const title = `Jobs at ${name}`;
 ---
 

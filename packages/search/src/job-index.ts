@@ -14,6 +14,8 @@ export interface JobFilters {
   /** An employer's slug. */
   company?: string | undefined;
   postedWithinDays?: number | undefined;
+  /** Also jobs that no employer's own page vouches for, which may have closed. */
+  unverified?: boolean | undefined;
 }
 
 export interface JobPage {
@@ -92,6 +94,12 @@ export class JobIndex {
     return this.jobs[this.#rowOf(id) ?? -1] ?? null;
   }
 
+  /** How many more jobs a search would find if it took in unverified ones. */
+  countUnverified(filters: JobFilters, now = new Date()): number {
+    const { rows } = this.#select({ ...filters, unverified: true }, now);
+    return this.#counted(rows.filter((row) => !this.jobs[row]?.verified));
+  }
+
   /** Best match first when there are words to match, and newest first when there are none. */
   search(filters: JobFilters, page: { number: number; size: number }, now = new Date()): JobPage {
     const { rows, scores } = this.#select(filters, now);
@@ -144,7 +152,7 @@ export class JobIndex {
     const nearby = new Set(this.#markets[here]);
 
     return this.#closest(this.#inRole(job.role), limit, (row) => {
-      if (sameEmployer(row)) return 0;
+      if (sameEmployer(row) || !this.jobs[row]?.verified) return 0;
       return (
         1 +
         8 * (alike[row] ?? 0) +
@@ -178,6 +186,7 @@ export class JobIndex {
     const scores = query ? this.#words.match(query) : null;
     const since = postedWithinDays ? now.getTime() - postedWithinDays * DAY : -Infinity;
     const tests = [
+      (row: number) => filters.unverified === true || this.jobs[row]?.verified === true,
       this.#workMode.is(filters.workMode),
       this.#level.is(filters.level),
       this.#role.isAny(filters.roles),
