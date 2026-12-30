@@ -1,4 +1,4 @@
-import type { SiteStats } from '@khidki/db';
+import type { Totals as Open } from '@khidki/db';
 import type { BoardOutcome } from './pipeline.ts';
 
 interface Totals {
@@ -34,7 +34,7 @@ export function totalsBySource(outcomes: BoardOutcome[]): Map<string, Totals> {
 
 const count = new Intl.NumberFormat('en-IN');
 
-export function describeRun(outcomes: BoardOutcome[], stats: SiteStats, seconds: number): string {
+export function describeRun(outcomes: BoardOutcome[], open: Open, seconds: number): string {
   const columns = ['boards', 'unchanged', 'seen', 'kept', 'added', 'closed', 'failed'] as const;
   const rows = [...totalsBySource(outcomes)].map(([source, sum]) => [
     source,
@@ -63,7 +63,7 @@ export function describeRun(outcomes: BoardOutcome[], stats: SiteStats, seconds:
   return [
     ...lines,
     '',
-    `${count.format(stats.openJobs)} open jobs from ${count.format(stats.companies)} employers, in ${Math.round(seconds)}s.`,
+    `${count.format(open.openJobs)} open jobs from ${count.format(open.companies)} employers, in ${Math.round(seconds)}s.`,
     ...(problems.length > 0 ? ['', 'Could not read:', ...problems] : []),
   ].join('\n');
 }

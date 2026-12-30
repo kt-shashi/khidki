@@ -1,0 +1,52 @@
+---
+import Contact from '@/components/contact.astro';
+import PageIntro from '@/components/page-intro.astro';
+import Prose from '@/components/prose.astro';
+import Page from '@/layouts/page.astro';
+---
+
+<Page
+  title="Remove a listing"
+  description="How employers, rights holders and anyone else can have a listing corrected or removed."
+>
+  <PageIntro title="Remove a listing">
+    <p>
+      Employers and job sites can ask for one job, a whole company or an entire source to be left out. No
+      reason is needed.
+    </p>
+  </PageIntro>
+  <Prose>
+    {/* Shown by browser/report.ts to someone who came from a job's page. */}
+    <p data-report hidden class="mb-6">
+      You came from <a href="#">this listing</a>. The email link below already mentions it.
+    </p>
+    <Contact subject="Listing on Khidki" />
+
+    <h2>What to send</h2>
+    <ul>
+      <li>The address of the listing, or the name of the company or site.</li>
+      <li>What should change.</li>
+      <li>For a copyright complaint: the work it concerns, and that you own it or act for its owner.</li>
+    </ul>
+
+    <h2>How long it takes</h2>
+    <ul>
+      <li>You get a first reply within 24 hours.</li>
+      <li>Copyright complaints are acted on within 36 hours.</li>
+      <li>Orders from a court or an authorised government agency are acted on within 3 hours.</li>
+      <li>Everything else is settled within 7 days.</li>
+    </ul>
+    <p>What is removed stays removed. Later reads of the same feed do not bring it back.</p>
+
+    <h2>If a job looks like a scam</h2>
+    <p>
+      Never pay for an interview, training, a laptop or an offer letter. Report the listing here, and report
+      the fraud on the government’s <a href="https://www.cybercrime.gov.in/">cybercrime portal</a> or by
+      calling 1930.
+    </p>
+  </Prose>
+</Page>
+
+<script>
+  import '@/browser/report';
+</script>

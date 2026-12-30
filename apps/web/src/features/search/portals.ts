@@ -1,4 +1,4 @@
-import { marketName } from '@khidki/core';
+import { marketName } from '@khidki/core/browser';
 
 interface Portal {
   name: string;

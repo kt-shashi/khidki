@@ -1,4 +1,4 @@
-import type { Salary } from '@khidki/core';
+import type { Salary } from '@khidki/core/browser';
 import { describe, expect, it } from 'vitest';
 import {
   dayGroup,
@@ -44,8 +44,8 @@ it('describes experience, or says nothing when it is not stated', () => {
 });
 
 it('names a place for every kind of job', () => {
-  expect(formatPlace({ cities: ['Pune'], scope: 'india' })).toBe('Pune');
-  expect(formatPlace({ cities: ['Pune', 'Mumbai', 'Delhi'], scope: 'india' })).toBe('Pune, Mumbai +1');
+  expect(formatPlace({ cities: ['pune'], scope: 'india' })).toBe('Pune');
+  expect(formatPlace({ cities: ['pune', 'mumbai', 'delhi'], scope: 'india' })).toBe('Pune, Mumbai +1');
   expect(formatPlace({ cities: [], scope: 'remote-india' })).toBe('India');
   expect(formatPlace({ cities: [], scope: 'remote-worldwide' })).toBe('Anywhere');
 });

@@ -2,27 +2,29 @@
   "name": "@khidki/web",
   "version": "0.1.0",
   "private": true,
-  "description": "The Khidki website. Reads the database and nothing else.",
+  "description": "The Khidki website: plain files, built from the database.",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typegen": "next typegen",
-    "typecheck": "npm run typegen && tsc -p ."
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify": "node scripts/verify-build.ts",
+    "typecheck": "astro check"
   },
   "dependencies": {
+    "@astrojs/preact": "^6.1.7",
     "@khidki/core": "*",
     "@khidki/db": "*",
-    "next": "^16.5.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "@khidki/search": "*",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.5",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.5"
+    "@astrojs/check": "^0.9.12"
   }
 }

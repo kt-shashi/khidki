@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSaved, setApplied, toggleSaved } from './store';
 
 const NOW = new Date('2026-12-30T06:00:00.000Z');
-const job = { id: 'a', href: '/jobs/writer-acme-a', title: 'Writer', company: 'Acme', place: 'Pune' };
+const job = { id: 'a', path: '/jobs/writer-acme-a/', title: 'Writer', company: 'Acme', place: 'Pune' };
 
 describe('saved jobs', () => {
   it('adds a job, newest first, and removes it when toggled again', () => {
@@ -23,7 +23,7 @@ describe('saved jobs', () => {
     expect(parseSaved('{oops')).toEqual([]);
     expect(parseSaved('{"a":1}')).toEqual([]);
     const good = toggleSaved([], job, NOW);
-    const text = JSON.stringify([...good, { id: 'x' }, { ...good[0], href: 'https://evil.test' }]);
+    const text = JSON.stringify([...good, { id: 'x' }, { ...good[0], path: 'https://evil.test' }]);
     expect(parseSaved(text)).toEqual(good);
   });
 });

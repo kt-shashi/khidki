@@ -1,0 +1,45 @@
+---
+import { checkedAt } from '@/build/catalogue';
+import { site } from '@/build/site';
+import { to } from '@/lib/links';
+import Ago from './ago.astro';
+
+const LINKS = [
+  { path: '/about/', label: 'About' },
+  { path: '/sources/', label: 'Sources' },
+  { path: '/removal/', label: 'Remove a listing' },
+  { path: '/privacy/', label: 'Privacy' },
+  { path: '/terms/', label: 'Terms' },
+] as const;
+---
+
+<footer class="mx-auto mt-28 w-full max-w-5xl px-5 pb-12 text-[0.94rem] text-soft sm:px-6">
+  <div class="flex flex-col gap-10 border-t border-line pt-8 sm:flex-row sm:justify-between">
+    <div class="max-w-md">
+      <p lang="hi" class="font-wordmark text-2xl leading-none font-medium text-ink">
+        खिड़की
+      </p>
+      <p class="mt-4">
+        An open-source window onto work in India. Not connected with the employers listed. No genuine employer
+        asks you to pay for a job.
+      </p>
+      {checkedAt && (
+        <p class="mt-4 text-faint">
+          Employers’ pages last read <Ago time={checkedAt} />.
+        </p>
+      )}
+    </div>
+    <nav aria-label="Footer" class="grid grid-cols-2 content-start gap-x-10 gap-y-2.5 sm:grid-cols-1">
+      {LINKS.map(({ path, label }) => (
+        <a href={to(path)} class="w-fit transition-colors hover:text-ink">
+          {label}
+        </a>
+      ))}
+      {site.repository && (
+        <a href={site.repository} class="w-fit transition-colors hover:text-ink">
+          Source code
+        </a>
+      )}
+    </nav>
+  </div>
+</footer>

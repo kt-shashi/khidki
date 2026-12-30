@@ -1,0 +1,87 @@
+---
+import { companies, type Company } from '@/build/catalogue';
+import PageIntro from '@/components/page-intro.astro';
+import Page from '@/layouts/page.astro';
+import { formatCount, plural } from '@/lib/format';
+import { to } from '@/lib/links';
+
+/** The letter a name is filed under. Digits and symbols share one group. */
+function initial({ name }: Company): string {
+  const letter =
+    name
+      .normalize('NFKD')
+      .replace(/[^\p{L}\p{N}]/gu, '')[0]
+      ?.toUpperCase() ?? '#';
+  return /[A-Z]/.test(letter) ? letter : '#';
+}
+const letterId = (letter: string) => (letter === '#' ? 'letter-other' : `letter-${letter}`);
+
+const groups = [...Map.groupBy(companies, initial)].sort(([a], [b]) => a.localeCompare(b));
+---
+
+<Page title="Companies" description="Every employer with an open job on Khidki, from A to Z.">
+  <PageIntro title="Companies">
+    <p>{plural(companies.length, 'employer')} with a job open now. The number is how many.</p>
+  </PageIntro>
+  <nav aria-label="Letters" class="-mx-2 mb-12 flex flex-wrap text-soft">
+    {groups.map(([letter]) => (
+      <a href={`#${letterId(letter)}`} class="min-w-7 py-1 text-center transition-colors hover:text-ink">
+        {letter}
+      </a>
+    ))}
+  </nav>
+  <div class="space-y-12">
+    {groups.map(([letter, listed]) => (
+      <section
+        id={letterId(letter)}
+        aria-label={letter}
+        class="grid scroll-mt-6 gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-[3rem_1fr]"
+      >
+        <h2 class="text-xl leading-tight text-faint">{letter}</h2>
+        <ul class="names">
+          {listed.map(({ name, slug, jobs }) => (
+            <li>
+              <a href={to(`/companies/${slug}/`)}>{name}</a>
+              <span>{formatCount(jobs.length)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Page>
+
+<style>
+  /* Over a thousand names are on this page, so their looks are kept out of the markup. */
+  .names {
+    column-gap: 2rem;
+  }
+  .names li {
+    padding-bottom: 0.5rem;
+    break-inside: avoid;
+  }
+  .names a {
+    text-decoration: underline transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.15s;
+  }
+  .names a:hover {
+    text-decoration-color: var(--faint);
+  }
+  .names span {
+    margin-left: 0.5rem;
+    color: var(--faint);
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (width >= 40rem) {
+    .names {
+      columns: 2;
+    }
+  }
+  @media (width >= 64rem) {
+    .names {
+      columns: 3;
+    }
+  }
+</style>

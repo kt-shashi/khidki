@@ -1,0 +1,24 @@
+---
+import { site } from '@/build/site';
+
+/** Who answers for this copy of the site. Shows plainly when nobody has been named yet. */
+interface Props {
+  subject: string;
+}
+const { subject } = Astro.props;
+---
+
+{site.contactEmail && site.operator ? (
+  <p class="rounded-[14px] border border-line bg-field px-5 py-4">
+    {site.operator}
+    <br />
+    <a data-contact href={`mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`}>
+      {site.contactEmail}
+    </a>
+  </p>
+) : (
+  <p class="rounded-[14px] border border-line bg-field px-5 py-4">
+    The operator of this copy of Khidki has not published a contact yet. If you are the operator, set
+    OPERATOR_NAME and CONTACT_EMAIL before making the site public.
+  </p>
+)}

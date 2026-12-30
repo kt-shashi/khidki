@@ -1,5 +1,4 @@
 import js from '@eslint/js';
-import nextPlugin from '@next/eslint-plugin-next';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -25,7 +24,7 @@ const forbid = (files, packages, reason, { exactly = [] } = {}) => ({
 const NOT_FOR_BROWSERS = ['node:*', 'zod', 'entities', 'htmlparser2'];
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/.next/**', '**/coverage/**', '**/next-env.d.ts'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/.astro/**', '**/coverage/**'] },
 
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -33,7 +32,7 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.node,
       parserOptions: {
-        projectService: { allowDefaultProject: ['*.js', '*.ts', 'apps/web/*.mjs'] },
+        projectService: { allowDefaultProject: ['*.js', '*.ts'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -47,19 +46,20 @@ export default tseslint.config(
   },
   { files: ['**/*.js', '**/*.mjs'], ...tseslint.configs.disableTypeChecked },
 
-  // The command-line worker talks to people through the terminal.
-  { files: ['apps/ingest/src/**'], rules: { 'no-console': 'off' } },
+  // Command-line tools talk to people through the terminal.
+  { files: ['apps/ingest/src/**', 'apps/web/scripts/**'], rules: { 'no-console': 'off' } },
+
+  // Copied into pages as it is, so it has to suit browsers of any age.
+  {
+    files: ['apps/web/src/browser/first-paint.js'],
+    languageOptions: { globals: globals.browser },
+  },
 
   {
     files: ['apps/web/**/*.{ts,tsx}'],
-    plugins: { '@next/next': nextPlugin, 'react-hooks': reactHooks },
+    plugins: { 'react-hooks': reactHooks },
     languageOptions: { globals: globals.browser },
-    settings: { next: { rootDir: 'apps/web' } },
-    rules: {
-      ...nextPlugin.configs.recommended.rules,
-      ...nextPlugin.configs['core-web-vitals'].rules,
-      ...reactHooks.configs.recommended.rules,
-    },
+    rules: reactHooks.configs.recommended.rules,
   },
 
   forbid(
@@ -95,4 +95,13 @@ export default tseslint.config(
     ['@khidki/sources', '@khidki/ingest'],
     'The site only reads the database. It never contacts a job source.',
   ),
+  {
+    ...forbid(
+      ['browser', 'components', 'features', 'lib'].map((folder) => `apps/web/src/${folder}/**`),
+      ['@khidki/db', '@khidki/sources', '@khidki/ingest', '@/build', ...NOT_FOR_BROWSERS],
+      'This also runs in the browser. Only pages, layouts and build may touch the database or the settings.',
+      { exactly: ['@khidki/core'] },
+    ),
+    ignores: ['**/*.test.ts'],
+  },
 );
