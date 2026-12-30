@@ -1,6 +1,6 @@
 ---
 /**
- * Light from a window, falling across the top corner of the page. Decoration only.
+ * Light through a window of coloured glass, falling across the top corner of the page. Decoration only.
  * It is placed against the page itself, so it passes behind the header, and is
  * cut off at the edge of the window, so it never makes the page wider.
  */
@@ -8,7 +8,8 @@ interface Props {
   faint?: boolean;
 }
 const { faint = false } = Astro.props;
-const PANES = [0, 186, 372].flatMap((y) => [0, 166].map((x) => ({ x, y })));
+const GLASS = ['gold', 'coral', 'rose', 'gold', 'teal', 'blue'];
+const PANES = GLASS.map((glass, pane) => ({ glass, x: (pane % 2) * 166, y: Math.floor(pane / 2) * 186 }));
 ---
 
 <div
@@ -24,18 +25,13 @@ const PANES = [0, 186, 372].flatMap((y) => [0, 166].map((x) => ({ x, y })));
       class="absolute top-0 right-[-19rem] w-[41rem] animate-daybreak mask-b-from-45% mask-b-to-95% sm:right-[-6rem] lg:right-0 xl:right-24"
     >
       <defs>
-        {/* One gradient across the whole window, so the beam fades as a single piece of light. */}
-        <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="540">
-          <stop offset="0" stop-color="var(--beam)"></stop>
-          <stop offset="1" stop-color="var(--beam)" stop-opacity="0.25"></stop>
-        </linearGradient>
         <filter id="penumbra" x="-10%" y="-10%" width="120%" height="120%">
           <feGaussianBlur stdDeviation="4.5"></feGaussianBlur>
         </filter>
       </defs>
-      <g fill="url(#beam)" filter="url(#penumbra)">
-        {PANES.map(({ x, y }) => (
-          <rect x={x} y={y} width="150" height="170" />
+      <g filter="url(#penumbra)">
+        {PANES.map(({ glass, x, y }) => (
+          <rect x={x} y={y} width="150" height="170" fill={`var(--glass-${glass})`} />
         ))}
       </g>
     </svg>
