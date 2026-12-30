@@ -1,0 +1,16 @@
+---
+import PageIntro from '@/components/page-intro.astro';
+import { SavedList } from '@/features/saved/saved-list';
+import Page from '@/layouts/page.astro';
+---
+
+<Page title="Saved jobs" listed={false}>
+  <PageIntro title="Saved">
+    <p>Kept in this browser only. Clearing its data, or using another device, starts a new list.</p>
+  </PageIntro>
+  <noscript>
+    <p class="border-t border-line pt-8 text-soft">Saving jobs needs JavaScript.</p>
+  </noscript>
+  {/* Only the browser knows what is saved, so there is nothing to draw while building. */}
+  <SavedList client:only="preact" />
+</Page>

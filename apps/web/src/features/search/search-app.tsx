@@ -1,0 +1,171 @@
+import type { JobIndex, JobPage } from '@khidki/search';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Pagination } from '@/components/pagination';
+import { JobList, JobListByDay } from '@/features/jobs/job-list';
+import { to } from '@/lib/links';
+import { choicesFor, placeChoice } from './choices';
+import { describeSearch } from './describe';
+import { Elsewhere } from './elsewhere';
+import { PAGE_SIZE, isFiltered, parseSearch, searchPath, type SearchState } from './filters';
+import { loadIndex } from './load-index';
+import { SearchForm } from './search-form';
+
+type Loaded = JobIndex | 'loading' | 'failed';
+
+/** What was asked, and when. */
+interface Visit {
+  address: string;
+  now: Date;
+}
+
+/** The search in the address bar, so that it can be shared, bookmarked and walked back through. */
+function useAddress() {
+  // Unknown while the page is built, and until the browser has looked.
+  const [visit, setVisit] = useState<Visit | null>(null);
+  const read = () => setVisit({ address: location.search, now: new Date() });
+  useEffect(() => {
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
+  }, []);
+  const go = (path: `/search/${string}`) => {
+    history.pushState(null, '', to(path));
+    read();
+  };
+  return { visit, go };
+}
+
+function useJobIndex() {
+  const [index, setIndex] = useState<Loaded>('loading');
+  const load = () => {
+    setIndex('loading');
+    loadIndex().then(setIndex, () => setIndex('failed'));
+  };
+  useEffect(load, []);
+  return { index, retry: load };
+}
+
+/** One page of results. A page past the end of a list that has shrunk becomes the last one. */
+function searchWith(index: JobIndex, { filters, page }: SearchState, now: Date) {
+  const read = (number: number): JobPage => index.search(filters, { number, size: PAGE_SIZE }, now);
+  const asked = read(page);
+  const pages = Math.max(1, Math.ceil(asked.total / PAGE_SIZE));
+  const shown = Math.min(page, pages);
+  return { ...(shown === page ? asked : read(shown)), page: shown, pages };
+}
+
+/** The search page. It lives in the browser, because the site has no server to ask. */
+export function SearchApp() {
+  const { visit, go } = useAddress();
+  const { index, retry } = useJobIndex();
+  const state = useMemo(() => parseSearch(new URLSearchParams(visit?.address)), [visit]);
+  const { filters } = state;
+
+  const found = useMemo(() => {
+    if (!visit || typeof index === 'string') return null;
+    return {
+      ...searchWith(index, state, visit.now),
+      places: index.countByMarket(filters, visit.now),
+      now: visit.now,
+    };
+  }, [visit, index, state, filters]);
+  const title = describeSearch(filters, found?.total ?? null);
+
+  useEffect(() => {
+    if (visit) document.title = `${title} · Khidki`;
+  }, [visit, title]);
+
+  const turnTo = (page: number) => {
+    go(searchPath(filters, page));
+    window.scrollTo(0, 0);
+  };
+
+  return (
+    <>
+      <div role="status" class="mt-8 mb-7">
+        <h1 class="text-3xl leading-tight font-[560] tracking-[-0.02em] sm:text-4xl">{title}</h1>
+      </div>
+
+      <SearchForm
+        query={filters.query ?? ''}
+        place={placeChoice(filters.market, found?.places ?? [])}
+        choices={choicesFor(filters)}
+        onSearch={(params) => go(searchPath(parseSearch(params).filters))}
+      >
+        {isFiltered(filters) && (
+          <button
+            type="button"
+            onClick={() => go('/search/')}
+            class="px-3 py-1.5 text-soft transition-colors hover:text-ink"
+          >
+            Clear
+          </button>
+        )}
+      </SearchForm>
+
+      <div class="mt-14" aria-busy={index === 'loading'}>
+        {index === 'failed' && <Failed onRetry={retry} />}
+        {index !== 'failed' && !found && <Waiting />}
+        {found?.total === 0 && <Nothing />}
+        {found && found.total > 0 && (
+          <>
+            {/* Lists in date order have a heading for each day instead. */}
+            {filters.query ? (
+              <>
+                <h2 class="sr-only">Results</h2>
+                <JobList jobs={found.jobs} now={found.now} />
+              </>
+            ) : (
+              <JobListByDay jobs={found.jobs} now={found.now} />
+            )}
+            <Pagination
+              page={found.page}
+              pages={found.pages}
+              addressOf={(page) => to(searchPath(filters, page))}
+              onTurn={turnTo}
+            />
+          </>
+        )}
+      </div>
+      <Elsewhere filters={filters} />
+    </>
+  );
+}
+
+function Waiting() {
+  return (
+    <ul class="jobs" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, row) => (
+        <li key={row} class="job job-waiting" />
+      ))}
+    </ul>
+  );
+}
+
+function Nothing() {
+  return (
+    <div class="border-t border-line py-16">
+      <p class="text-xl font-[560]">Nothing matches all of that.</p>
+      <p class="mt-2 max-w-md text-soft">Try fewer filters or a broader word. New jobs arrive every day.</p>
+    </div>
+  );
+}
+
+function Failed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div class="border-t border-line py-16">
+      <p class="text-xl font-[560]">The window is stuck.</p>
+      <p class="mt-2 max-w-md text-soft">
+        The list of jobs did not load. Your connection may have dropped.{' '}
+        <button type="button" onClick={onRetry} class="text-ink underline decoration-1 underline-offset-4">
+          Try again
+        </button>{' '}
+        or{' '}
+        <a href={to('/companies/')} class="text-ink underline decoration-1 underline-offset-4">
+          browse by company
+        </a>
+        .
+      </p>
+    </div>
+  );
+}

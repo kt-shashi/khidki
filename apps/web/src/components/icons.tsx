@@ -1,21 +1,21 @@
-import type { ReactNode } from 'react';
+import type { ComponentChildren } from 'preact';
 
 interface IconProps {
-  className?: string;
+  class?: string;
 }
 
 /** Every icon is drawn on the same 20-unit grid with the same line. */
-function Icon({ className, children }: IconProps & { children: ReactNode }) {
+function Icon({ class: name, children }: IconProps & { children: ComponentChildren }) {
   return (
     <svg
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       aria-hidden="true"
-      className={className}
+      class={name}
     >
       {children}
     </svg>
@@ -29,21 +29,16 @@ export const SearchIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const BookmarkIcon = ({ filled = false, ...props }: IconProps & { filled?: boolean }) => (
-  <Icon {...props}>
-    <path d="M5.5 3.5h9v13L10 13l-4.5 3.5z" fill={filled ? 'currentColor' : 'none'} />
+/** Fills in when the button around it is pressed. See jobs.css. */
+export const BookmarkIcon = ({ class: name = '' }: IconProps) => (
+  <Icon class={`icon-bookmark ${name}`.trim()}>
+    <path d="M5.5 3.5h9v13L10 13l-4.5 3.5z" />
   </Icon>
 );
 
 export const ArrowOutIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M6 14 14 6M7.5 6H14v6.5" />
-  </Icon>
-);
-
-export const ArrowLeftIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M16 10H4.5M9 5l-5 5 5 5" />
   </Icon>
 );
 

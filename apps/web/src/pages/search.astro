@@ -1,0 +1,21 @@
+---
+import WindowLight from '@/components/window-light.astro';
+import { SearchApp } from '@/features/search/search-app';
+import Page from '@/layouts/page.astro';
+import { to } from '@/lib/links';
+---
+
+{/* Search engines should list the jobs, and not every combination of filters. */}
+<Page title="Search" listed={false}>
+  <WindowLight faint />
+  <noscript>
+    <p class="mt-8 rounded-[14px] border border-line bg-field px-5 py-4">
+      Searching happens in your browser and needs JavaScript. Without it, you can{' '}
+      <a href={to('/companies/')} class="underline underline-offset-4">
+        browse every job by company
+      </a>
+      .
+    </p>
+  </noscript>
+  <SearchApp client:load />
+</Page>
