@@ -11,7 +11,7 @@ sends you to the source to apply.
 
 ![The home page: a search box over a list of jobs, with window light falling across the page](docs/images/home-light.png)
 
-_Khidki_ (खिड़की) is Hindi for window. On 30 December 2026 it showed 13,671 jobs from 1,638 employers.
+_Khidki_ (खिड़की) is Hindi for window. On 30 December 2026 it showed 10,825 jobs from 1,523 employers.
 
 ## What it does
 
@@ -20,14 +20,16 @@ _Khidki_ (खिड़की) is Hindi for window. On 30 December 2026 it showed
 - **Reads the way people here search.** "SDE Bangalore" finds Software Engineers in Bengaluru. Pay is shown in lakhs, and
   freshers have their own filter.
 - **Shows how fresh a job is.** Each one says when it was posted and when it was last seen open. Closed jobs disappear, and
-  talent pools with no vacancy behind them never appear.
-- **Asks nothing of you.** No account, cookies, ads or tracking. Saved jobs stay in your browser.
+  so does anything older than six months. Talent pools with no vacancy behind them never appear.
+- **Asks nothing of you.** No account, cookies, ads or tracking. Searching happens inside your browser, and saved jobs stay
+  there.
+- **Costs nothing to run.** GitHub reads the feeds three times a day, builds plain pages and serves them. There is no server.
 
 ![A job page in the dark theme: what the job is, when it was posted, and a button to apply at the source](docs/images/job-dark.png)
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.18 or newer.
+You need [Node.js](https://nodejs.org) 22.23.4 or newer.
 
 ```bash
 npm install
@@ -35,7 +37,8 @@ npm run ingest -- --source kula   # a small source to start with, about 20 secon
 npm run dev                       # http://localhost:3000
 ```
 
-`npm run ingest` on its own reads everything. See [running your own copy](docs/running-it.md).
+`npm run ingest` on its own reads everything, in about eight minutes. To put a copy online, see
+[running your own copy](docs/running-it.md).
 
 ## Where the jobs come from
 
@@ -49,7 +52,7 @@ did. That means Khidki has only part of the market, mostly companies that use mo
 
 |                                                       |                                                                 |
 | ----------------------------------------------------- | --------------------------------------------------------------- |
-| [Running your own copy](docs/running-it.md)           | Setting up, updating, removing a listing                        |
+| [Running your own copy](docs/running-it.md)           | Trying it, putting it on GitHub Pages, removing a listing       |
 | [Indian law](docs/legal/india.md)                     | What is allowed, what is not, and a checklist before going live |
 | [Architecture](docs/architecture.md)                  | How it is built, and the decisions behind it                    |
 | [Contributing](CONTRIBUTING.md)                       | Adding employers, fixing misread jobs, commit rules             |
@@ -57,8 +60,8 @@ did. That means Khidki has only part of the market, mostly companies that use mo
 
 ## Built with
 
-TypeScript throughout, [Next.js](https://nextjs.org) and [Tailwind CSS](https://tailwindcss.com) for the site, and SQLite for
-storage. The typeface is [Anek](https://github.com/EkType/Anek), by Ek Type in Mumbai.
+TypeScript throughout, [Astro](https://astro.build), [Preact](https://preactjs.com) and [Tailwind CSS](https://tailwindcss.com)
+for the site, and SQLite for storage. The typeface is [Anek](https://github.com/EkType/Anek), by Ek Type in Mumbai.
 
 ## Licence
 

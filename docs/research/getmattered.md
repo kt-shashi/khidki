@@ -9,17 +9,16 @@ auto-apply part is not something Khidki should copy.
 
 ## The product
 
-| Topic            | What the site says                                                                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Promise          | "Auto-apply that ends on an interview."                                                                                                                         |
-| Operator         | One person, in business as an individual ([about](https://getmattered.com/about))                                                                               |
-| Flow             | Match jobs to a resume, score them 0 to 100, tailor the resume, create the employer account if one is needed, submit, then wait for the employer's confirmation |
-| Free plan        | 5 applications in total, then a paid plan                                                                                                                       |
-| Paid plans       | $38.99 and $89.99 a month, up to 280 and 650 applications a month ([pricing](https://getmattered.com/pricing.md))                                               |
-| Sign-in          | Needed to see any job. `/jobs` returns 404 to visitors, and no job page is in the sitemap                                                                       |
-| Other interfaces | iPhone and Android apps, a developer API, and an MCP server for AI assistants                                                                                   |
-| Built with       | TanStack Start and React on Cloudflare, set in the Geist typeface                                                                                               |
-| India            | Not mentioned on any page read. The FAQ says roles in "Berlin, London, Toronto or Austin" get the same service                                                  |
+| Topic            | What the site says                                                                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Promise          | "Auto-apply that ends on an interview."                                                                                                                                          |
+| Operator         | One person, in business as an individual ([about](https://getmattered.com/about)). At this address since 24 October 2026                                                         |
+| Free plan        | 5 applications in total, then a paid plan                                                                                                                                        |
+| Paid plans       | $38.99 a month for up to 280 applications, and $89.99 for up to 650 with hands-off sending ([pricing](https://getmattered.com/pricing.md))                                       |
+| Sign-in          | Needed to see any job. `/jobs` returns 404 to visitors, and no job page is in the sitemap                                                                                        |
+| Other interfaces | iPhone and Android apps, a [developer API](https://getmattered.com/docs), and an MCP server for AI assistants                                                                    |
+| Built with       | React with TanStack Start. Cloudflare for hosting and its database, OpenRouter to reach AI models, Amazon SES for mail ([privacy policy](https://getmattered.com/legal/privacy)) |
+| India            | Not mentioned on any page read. The FAQ says roles in "Berlin, London, Toronto or Austin" get the same service                                                                   |
 
 ## Where its jobs come from
 
@@ -57,6 +56,29 @@ gone" ([source](https://getmattered.com/blog/ghost-jobs-laws-2026-how-to-spot)).
 
 **5. It can also use job boards through your own account.** LinkedIn, StepStone and Dice connectors are listed as live.
 Its FAQ admits that "LinkedIn does not allow automated activity and can restrict an account for it."
+
+## How it applies for people
+
+After the jobs are found, everything else is done by AI and by a browser on its own servers. This is how its
+[feature pages](https://getmattered.com/features/auto-apply), [FAQ](https://getmattered.com/faq),
+[terms](https://getmattered.com/legal/terms) and [privacy policy](https://getmattered.com/legal/privacy) describe it:
+
+1. **Profile.** The user uploads one resume and sets job titles, places, remote work and pay.
+2. **Score.** Each job gets 0 to 100. "Skills, title, seniority, location and pay count, among other signals."
+3. **Choice.** The user swipes right. On the top plan, Auto Apply sends by itself to jobs at or above a score the user sets.
+4. **Documents.** AI rewrites the resume for the posting, and writes a cover letter if the form asks for one.
+5. **Account.** Every user gets an email address that GetMattered runs, on another domain. It opens accounts on hiring sites with
+   it and reads the verification codes itself.
+6. **Form.** Answers come from what the user saved, then the resume, then AI, which also reads "screenshots and CAPTCHAs".
+7. **Proof.** An application counts as confirmed only when the employer's email or confirmation page says so.
+8. **Replies.** Employers' mail arrives at the same address, and AI sorts it into interview, offer or rejection.
+
+It says it applies on more than 30 hiring systems, at most 15 or 50 times a day depending on the plan.
+
+## What it does not say
+
+How often it reads the feeds, how the score is worked out, how many boards it follows beyond the three systems above, and its
+success rate, which it says it does not publish.
 
 ## What it does well
 
