@@ -146,17 +146,6 @@
   }
 }
 
-/* Moving between pages fades instead of flashing, in browsers that can. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.14s;
-  }
-}
-
 /* The slant and the strength are set by first-paint.js, from the time in India. */
 .window-light svg {
   opacity: calc(var(--beam-strength) * var(--daylight, 0.9));
