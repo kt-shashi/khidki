@@ -48,7 +48,7 @@ const read = (jobs: Job[], overrides: Partial<BoardRead> = {}): BoardRead => ({
 
 let db: Database;
 let store: JobStore;
-const titles = () => new Catalogue(db).jobs().map(({ title }) => title);
+const titles = () => new Catalogue(db, NOW).jobs().map(({ title }) => title);
 const closedAt = (id: string) => db.prepare('SELECT closed_at FROM jobs WHERE id = ?').get(id)?.['closed_at'];
 
 beforeEach(() => {
@@ -92,7 +92,7 @@ describe('saving a board', () => {
     store.saveBoard(read([job()]));
     store.recordFailure('greenhouse', 'acme', 'HTTP 503', later(1));
     expect(titles()).toHaveLength(1);
-    expect(new Catalogue(db).sources()).toMatchObject([{ source: 'greenhouse', failingBoards: 1 }]);
+    expect(new Catalogue(db, NOW).sources()).toMatchObject([{ source: 'greenhouse', failingBoards: 1 }]);
   });
 
   it('closes a job on the day its source said it would end', () => {

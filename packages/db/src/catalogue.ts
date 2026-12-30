@@ -14,7 +14,15 @@ export interface Totals {
   companies: number;
 }
 
-const OPEN = 'jobs.closed_at IS NULL AND jobs.duplicate = 0';
+/**
+ * Employers leave some postings up for years, and those are rarely still being
+ * filled. Past this age a job is no longer shown, though the worker keeps it, in
+ * case the employer posts it afresh.
+ */
+export const LISTED_FOR_DAYS = 180;
+
+const DAY = 86_400_000;
+const LISTED = 'jobs.closed_at IS NULL AND jobs.duplicate = 0 AND jobs.listed_at >= :oldest';
 
 interface Row {
   row: number;
@@ -43,16 +51,18 @@ interface Row {
   highlights: string;
 }
 
-/** Everything that is open now, read in one go. The site is built from this. */
+/** Everything the site shows, read in one go: jobs that are open, listed once, and not too old. */
 export class Catalogue {
   readonly #db: Database;
+  readonly #oldest: string;
 
-  constructor(db: Database) {
+  constructor(db: Database, now = new Date()) {
     this.#db = db;
+    this.#oldest = new Date(now.getTime() - LISTED_FOR_DAYS * DAY).toISOString();
   }
 
   /**
-   * Every open job, in the order lists show them: newest day first, and within
+   * Every listed job, in the order lists show them: newest day first, and within
    * a day one job from each employer before anyone's second.
    */
   jobs(): ListedJob[] {
@@ -68,18 +78,18 @@ export class Catalogue {
            jobs.source, job_details.url, job_details.apply_url AS applyUrl,
            job_details.skills, job_details.highlights
          FROM jobs JOIN companies ON companies.row = jobs.company JOIN job_details ON job_details.job = jobs.row
-         WHERE ${OPEN} ORDER BY jobs.listed_day DESC, jobs.turn, jobs.listed_at DESC, jobs.row DESC`,
+         WHERE ${LISTED} ORDER BY jobs.listed_day DESC, jobs.turn, jobs.listed_at DESC, jobs.row DESC`,
       )
-      .all() as unknown as Row[];
+      .all({ oldest: this.#oldest }) as unknown as Row[];
     return rows.map((row) => toListedJob(row, cities.get(row.row) ?? []));
   }
 
   totals(): Totals {
     const row = this.#db
       .prepare(
-        `SELECT count(*) AS openJobs, count(DISTINCT jobs.company) AS companies FROM jobs WHERE ${OPEN}`,
+        `SELECT count(*) AS openJobs, count(DISTINCT jobs.company) AS companies FROM jobs WHERE ${LISTED}`,
       )
-      .get();
+      .get({ oldest: this.#oldest });
     return { ...row } as unknown as Totals;
   }
 
@@ -88,10 +98,10 @@ export class Catalogue {
       .prepare(
         `SELECT source, count(*) AS boards, sum(failures > 0) AS failingBoards,
            max(last_success_at) AS lastSuccessAt,
-           (SELECT count(*) FROM jobs WHERE jobs.source = boards.source AND ${OPEN}) AS openJobs
+           (SELECT count(*) FROM jobs WHERE jobs.source = boards.source AND ${LISTED}) AS openJobs
          FROM boards GROUP BY source ORDER BY openJobs DESC`,
       )
-      .all();
+      .all({ oldest: this.#oldest });
     return rows.map((row) => ({ ...row })) as unknown as SourceStats[];
   }
 

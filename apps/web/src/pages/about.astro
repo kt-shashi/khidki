@@ -1,4 +1,5 @@
 ---
+import { LISTED_FOR_DAYS } from '@khidki/db';
 import { site } from '@/build/site';
 import PageIntro from '@/components/page-intro.astro';
 import Prose from '@/components/prose.astro';
@@ -20,6 +21,10 @@ import { to } from '@/lib/links';
       <li>
         Remote jobs that say India, Asia-Pacific or anyone may apply. When a remote job does not say who may
         apply, it is left out, because many turn out to be for one country only.
+      </li>
+      <li>
+        Jobs from the last {LISTED_FOR_DAYS / 30} months. Older ones are often never filled, even when they
+        are still up.
       </li>
       <li>When each job was posted, and when it was last seen open.</li>
     </ul>
