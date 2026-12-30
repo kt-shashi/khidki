@@ -49,6 +49,7 @@ const picture = new URL(to('/share.png'), Astro.site).href;
     <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
     <link rel="preload" href={anek} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
   </head>
   <body class="relative flex min-h-dvh flex-col font-sans">
     <a

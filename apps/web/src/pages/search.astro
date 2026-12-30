@@ -1,5 +1,6 @@
 ---
 import WindowLight from '@/components/window-light.astro';
+import { SEARCH_INDEX } from '@/features/search/load-index';
 import { SearchApp } from '@/features/search/search-app';
 import Page from '@/layouts/page.astro';
 import { to } from '@/lib/links';
@@ -7,6 +8,8 @@ import { to } from '@/lib/links';
 
 {/* Search engines should list the jobs, and not every combination of filters. */}
 <Page title="Search" listed={false}>
+  {/* Start fetching the jobs at once, instead of after the scripts that ask for them. */}
+  <link slot="head" rel="preload" href={to(SEARCH_INDEX)} as="fetch" crossorigin="anonymous" />
   <WindowLight faint />
   <noscript>
     <p class="mt-8 rounded-[14px] border border-line bg-field px-5 py-4">
