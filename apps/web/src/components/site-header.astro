@@ -1,15 +1,14 @@
 ---
 import { to } from '@/lib/links';
 import { MoonIcon, SunIcon } from './icons';
-import Logo from './logo.astro';
+import Wordmark from './wordmark.astro';
 
 const LINK = 'text-soft transition-colors hover:text-ink';
 ---
 
 <header class="mx-auto flex w-full max-w-5xl items-center gap-5 px-5 py-6 text-[0.94rem] sm:gap-7 sm:px-6">
-  <a href={to('/')} class="mr-auto flex items-center gap-2.5" aria-label="Khidki, home">
-    <Logo class="size-6" />
-    <span class="text-[1.3rem] leading-none font-[620] tracking-[-0.02em]">khidki</span>
+  <a href={to('/')} class="mr-auto" aria-label="Khidki, home">
+    <Wordmark />
   </a>
   <nav aria-label="Main" class="flex items-center gap-5 sm:gap-7">
     <a href={to('/companies/')} class={LINK}>
