@@ -51,6 +51,7 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
           <a href={to(path)}>{job.title}</a>
         </h3>
         <p class="job-company">{showCompany ? job.company.name : roleName(job.role)}</p>
+        {!job.verified && <span class="unverified">Unverified</span>}
         {job.credit && <CreditLink to={job.credit} />}
       </div>
       <Facts

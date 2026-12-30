@@ -66,6 +66,30 @@
   height: 2.25rem;
 }
 
+/* A pill that is on or off. */
+.switch-pill {
+  cursor: pointer;
+  padding-inline: 1rem;
+  height: calc(2.25rem + 2px);
+}
+.switch-pill > svg {
+  display: none;
+  position: static;
+  margin-right: 0.4rem;
+}
+.switch-pill:has(:checked) {
+  border-color: var(--light);
+  background: color-mix(in srgb, var(--light) 16%, var(--field));
+  color: var(--ink);
+}
+.switch-pill:has(:checked) > svg {
+  display: block;
+}
+.switch-pill:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 @media (width >= 40rem) {
   .dropdown-bar {
     flex: none;

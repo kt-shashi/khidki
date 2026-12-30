@@ -82,6 +82,8 @@ export interface JobCard {
   dateIsStated: boolean;
   /** Set when the job must be shown with a credit and left out of counts. */
   credit: Credit | null;
+  /** True when the employer's own hiring system listed it at the last read or shortly before. */
+  verified: boolean;
 }
 
 /** Everything the page of one job shows. */
@@ -91,4 +93,6 @@ export interface ListedJob extends JobCard {
   applyUrl: string;
   highlights: Highlights;
   lastSeenAt: string;
+  /** Where a browser can ask whether it is still open, for systems that allow it. */
+  liveCheck: { url: string; find?: string } | null;
 }

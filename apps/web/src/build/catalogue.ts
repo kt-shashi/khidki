@@ -36,7 +36,7 @@ export interface Company {
   name: string;
   slug: string;
   jobs: ListedJob[];
-  /** How many of them may be counted in public. */
+  /** How many of them the employer's own page vouches for. */
   counted: number;
 }
 
@@ -46,6 +46,6 @@ export const companies: readonly Company[] = [...Map.groupBy(jobs, ({ company })
     slug,
     name: theirs[0]?.company.name ?? slug,
     jobs: theirs,
-    counted: theirs.filter(({ credit }) => !credit).length,
+    counted: theirs.filter(({ verified }) => verified).length,
   }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));

@@ -85,6 +85,34 @@
   color: var(--ink);
 }
 
+/* Whether a job is open, as its hiring system says at this moment. */
+.status {
+  color: var(--soft);
+}
+.status[data-status='open']::before,
+.status[data-status='closed']::before {
+  display: inline-block;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: light-dark(#1a9b57, #3ecf83);
+  width: 0.55rem;
+  height: 0.55rem;
+  content: '';
+}
+.status[data-status='open'],
+.status[data-status='closed'] {
+  color: var(--ink);
+}
+.status[data-status='closed']::before {
+  background: light-dark(#d23f3f, #ff7b7b);
+}
+
+.unverified {
+  margin-right: 0.6rem;
+  color: var(--faint);
+  font-size: 0.86rem;
+}
+
 /* Two short facts: in one line in a narrow list, one above the other in a wide one. */
 .job-facts {
   display: flex;

@@ -23,6 +23,7 @@ const job = (overrides: Partial<JobCard> = {}): JobCard => ({
   listedAt: daysAgo(1),
   dateIsStated: true,
   credit: null,
+  verified: true,
   ...overrides,
 });
 const at = (name: string) => ({ name, slug: name.toLowerCase().replaceAll(' ', '-') });
@@ -138,6 +139,17 @@ describe('filtering', () => {
       { market: 'bengaluru', jobs: 1 },
     ]);
   });
+});
+
+it('shows jobs no employer vouches for only to those who ask', () => {
+  const among = new JobIndex([
+    job(),
+    job({ title: 'Doubtful', verified: false }),
+    job({ verified: false, credit: 'adzuna' }),
+  ]);
+  expect(find({}, among)).toEqual(['Software Engineer']);
+  expect(find({ unverified: true }, among)).toHaveLength(3);
+  expect(among.countUnverified({}, NOW)).toBe(1);
 });
 
 it('finds a role by what people call it, and not only by the title', () => {

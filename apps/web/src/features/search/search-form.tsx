@@ -7,6 +7,7 @@ import type { Choice } from './choices';
 import { Dropdown } from './dropdown';
 import { PARAMS } from './filters';
 import { RolePicker } from './role-picker';
+import { UnverifiedSwitch } from './unverified-switch';
 
 interface SearchFormProps {
   query: string;
@@ -15,6 +16,8 @@ interface SearchFormProps {
   roles?: readonly Role[] | undefined;
   without?: string | undefined;
   roleCounts: ReadonlyMap<Role, number>;
+  /** Whether unverified jobs are shown, and how many there are. */
+  unverified: { on: boolean; count: number };
   /**
    * Answers a search on the spot. Without it, this is a plain form that opens
    * the search page, and `browser/search-form.ts` adds the small comforts.
@@ -30,6 +33,7 @@ export function SearchForm({
   roles = [],
   without = '',
   roleCounts,
+  unverified,
   onSearch,
   children,
 }: SearchFormProps) {
@@ -98,6 +102,7 @@ export function SearchForm({
             onChange={onChange}
           />
         ))}
+        <UnverifiedSwitch {...unverified} onChange={onChange} />
         {children}
       </div>
     </form>

@@ -12,10 +12,9 @@ import Page from '@/layouts/page.astro';
 import { formatCount, plural } from '@/lib/format';
 import { to } from '@/lib/links';
 
-const newest = jobs.slice(0, PAGE_SIZE);
-const counted = jobs.filter(({ credit }) => !credit).length;
+const open = jobs.filter(({ verified }) => verified);
+const newest = open.slice(0, PAGE_SIZE);
 const employers = companies.filter((company) => company.counted > 0).length;
-const more = counted < jobs.length ? ' and more through Adzuna' : '';
 const places = placeChoice(undefined, index.countByMarket({}, builtAt));
 ---
 
@@ -28,14 +27,20 @@ const places = placeChoice(undefined, index.countByMarket({}, builtAt));
       in one window.
     </h1>
     <p class="mt-6 max-w-lg text-[1.13rem] leading-relaxed text-soft">
-      {jobs.length > 0
-        ? `${formatCount(counted)} jobs from ${plural(employers, 'employer')}${more}, in India`
+      {open.length > 0
+        ? `${formatCount(open.length)} jobs from ${plural(employers, 'employer')}, in India`
         : 'Jobs in India'}{' '}
-      or remote and open to India. No account, and every link goes to the source.
+      or remote and open to India. Every one was on the employer’s own hiring page when we last looked.
     </p>
   </div>
 
-  <SearchForm query="" place={places} choices={choicesFor({})} roleCounts={index.countByRole({}, builtAt)}>
+  <SearchForm
+    query=""
+    place={places}
+    choices={choicesFor({})}
+    roleCounts={index.countByRole({}, builtAt)}
+    unverified={{ on: false, count: index.countUnverified({}, builtAt) }}
+  >
     <a
       data-my-search
       hidden
@@ -57,7 +62,7 @@ const places = placeChoice(undefined, index.countByMarket({}, builtAt));
         <JobList jobs={newest} now={builtAt} />
         <Pagination
           page={1}
-          pages={Math.ceil(jobs.length / PAGE_SIZE)}
+          pages={Math.ceil(open.length / PAGE_SIZE)}
           addressOf={(page) => to(searchPath({}, page))}
         />
       </>

@@ -71,6 +71,7 @@ export function SearchApp() {
       ...searchWith(index, state, visit.now),
       places: index.countByMarket(filters, visit.now),
       roles: index.countByRole(filters, visit.now),
+      unverified: index.countUnverified(filters, visit.now),
       now: visit.now,
     };
   }, [visit, index, state, filters]);
@@ -98,6 +99,7 @@ export function SearchApp() {
         roles={filters.roles}
         without={filters.without}
         roleCounts={found?.roles ?? NO_COUNTS}
+        unverified={{ on: filters.unverified ?? false, count: found?.unverified ?? 0 }}
         onSearch={(params) => go(searchPath(parseSearch(params).filters))}
       >
         {isFiltered(filters) && (

@@ -19,7 +19,7 @@ const groups = [...Map.groupBy(companies, letterOf)].sort(([a], [b]) => a.locale
   <PageIntro title="Companies">
     <p>
       {plural(companies.filter(({ counted }) => counted > 0).length, 'employer')} with a job open now, and the
-      number is how many. Names without a number have jobs through Adzuna.
+      number is how many. Names without a number have only jobs that we cannot check.
     </p>
   </PageIntro>
   <nav aria-label="Letters" class="-mx-2 mb-12 flex flex-wrap text-soft">

@@ -1,7 +1,7 @@
 import type { JobCard } from '@khidki/core/browser';
 
 /** Goes up when the layout changes, so that a page never reads a file it does not understand. */
-export const SEARCH_FILE_VERSION = 3;
+export const SEARCH_FILE_VERSION = 4;
 
 /** Values that repeat, kept once each, with a number wherever one is used. */
 interface Coded<T extends string = string> {
@@ -48,6 +48,8 @@ export interface SearchFile {
   ages: number[];
   /** Places of the jobs whose source gives no date. */
   undated: number[];
+  /** Places of the jobs that no employer's page vouches for. */
+  unverified: number[];
 }
 
 type Pay = NonNullable<JobCard['salary']>;
@@ -86,6 +88,7 @@ export function packJobs(jobs: readonly JobCard[], checkedAt: string | null): Se
     ),
     newest: new Date(newest).toISOString(),
     ages: jobs.map(({ listedAt }) => Math.round((newest - listedAt) / MINUTE)),
+    unverified: jobs.flatMap(({ verified }, row) => (verified ? [] : [row])),
     undated: jobs.flatMap(({ dateIsStated }, row) => (dateIsStated ? [] : [row])),
   };
 }
@@ -98,6 +101,7 @@ export function unpackJobs(file: SearchFile): JobCard[] {
   }
   const newest = Date.parse(file.newest);
   const undated = new Set(file.undated);
+  const unverified = new Set(file.unverified);
   const cities = readLists(file.cities);
   const skills = readLists(file.skills);
   const salaries = new Map(
@@ -124,6 +128,7 @@ export function unpackJobs(file: SearchFile): JobCard[] {
       listedAt: newest - (file.ages[row] ?? 0) * MINUTE,
       dateIsStated: !undated.has(row),
       credit: read(file.credits, row),
+      verified: !unverified.has(row),
     };
   });
 }
