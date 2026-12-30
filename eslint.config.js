@@ -5,18 +5,24 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
- * Dependencies point inwards: apps -> db/sources -> core.
+ * Dependencies point inwards: apps -> db/search/sources -> core.
  * These rules fail the build when an import goes the other way.
  */
-const forbid = (files, packages, reason) => ({
+const forbid = (files, packages, reason, { exactly = [] } = {}) => ({
   files,
   rules: {
     'no-restricted-imports': [
       'error',
-      { patterns: [{ group: packages.flatMap((name) => [name, `${name}/*`]), message: reason }] },
+      {
+        paths: exactly.map((name) => ({ name, message: reason })),
+        patterns: [{ group: packages.flatMap((name) => [name, `${name}/*`]), message: reason }],
+      },
     ],
   },
 });
+
+/** What a visitor's browser cannot run, or should not have to download. */
+const NOT_FOR_BROWSERS = ['node:*', 'zod', 'entities', 'htmlparser2'];
 
 export default tseslint.config(
   { ignores: ['**/node_modules/**', '**/.next/**', '**/coverage/**', '**/next-env.d.ts'] },
@@ -58,17 +64,30 @@ export default tseslint.config(
 
   forbid(
     ['packages/core/**'],
-    ['@khidki/db', '@khidki/sources', '@khidki/ingest', '@khidki/web'],
+    ['@khidki/db', '@khidki/search', '@khidki/sources', '@khidki/ingest', '@khidki/web'],
     'core holds pure domain rules and depends on no other package.',
   ),
   forbid(
+    ['browser.ts', 'vocabulary.ts', 'location/cities.ts', 'text/slug.ts'].map(
+      (file) => `packages/core/src/${file}`,
+    ),
+    ['@khidki/*', ...NOT_FOR_BROWSERS],
+    'This part of core also runs in the browser, so it holds plain data and look-ups only.',
+  ),
+  forbid(
+    ['packages/search/**'],
+    ['@khidki/db', '@khidki/sources', '@khidki/ingest', '@khidki/web', ...NOT_FOR_BROWSERS],
+    'search runs in the browser and may only depend on @khidki/core/browser.',
+    { exactly: ['@khidki/core'] },
+  ),
+  forbid(
     ['packages/db/**'],
-    ['@khidki/sources', '@khidki/ingest', '@khidki/web'],
+    ['@khidki/search', '@khidki/sources', '@khidki/ingest', '@khidki/web'],
     'db may only depend on core.',
   ),
   forbid(
     ['packages/sources/**'],
-    ['@khidki/db', '@khidki/ingest', '@khidki/web'],
+    ['@khidki/db', '@khidki/search', '@khidki/ingest', '@khidki/web'],
     'sources may only depend on core.',
   ),
   forbid(
