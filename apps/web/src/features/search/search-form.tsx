@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { ChevronIcon, SearchIcon } from '@/components/icons';
+import { SearchIcon } from '@/components/icons';
 import { to } from '@/lib/links';
 import type { Choice } from './choices';
+import { Dropdown } from './dropdown';
 import { PARAMS } from './filters';
 
 interface SearchFormProps {
@@ -16,19 +17,6 @@ interface SearchFormProps {
   onSearch?: (params: URLSearchParams) => void;
   children?: ComponentChildren;
 }
-
-const HIDDEN_ARROW = 'appearance-none bg-transparent [&>option]:bg-field [&>option]:text-ink';
-
-const Options = ({ choice }: { choice: Choice }) => (
-  <>
-    <option value="">{choice.placeholder}</option>
-    {choice.options.map(({ value, label }) => (
-      <option key={value} value={value}>
-        {label}
-      </option>
-    ))}
-  </>
-);
 
 export function SearchForm({ query, place, choices, onSearch, children }: SearchFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -76,18 +64,7 @@ export function SearchForm({ query, place, choices, onSearch, children }: Search
           />
         </div>
         <span aria-hidden="true" class="mx-1 hidden h-7 w-px bg-line sm:block" />
-        <label class="relative flex min-w-0 grow basis-40 items-center text-soft transition-colors hover:text-ink sm:grow-0 sm:basis-auto">
-          <span class="sr-only">Place</span>
-          <select
-            name={place.name}
-            value={place.value}
-            onChange={onChange}
-            class={`${HIDDEN_ARROW} h-12 w-full truncate pr-9 pl-3 outline-offset-[-4px] sm:w-52`}
-          >
-            <Options choice={place} />
-          </select>
-          <ChevronIcon class="pointer-events-none absolute right-3 size-4" />
-        </label>
+        <Dropdown choice={place} label="Place" look="bar" onChange={onChange} />
         <button
           type="submit"
           class="h-11 rounded-[9px] bg-ink px-6 font-[560] text-wall transition-opacity hover:opacity-85"
@@ -98,25 +75,13 @@ export function SearchForm({ query, place, choices, onSearch, children }: Search
 
       <div class="mt-4 flex flex-wrap items-center gap-2 text-[0.94rem]">
         {choices.map((choice) => (
-          <label
+          <Dropdown
             key={choice.name}
-            class={`relative flex items-center rounded-full border transition-colors ${
-              choice.value
-                ? 'border-ink bg-ink text-wall'
-                : 'border-line bg-field text-soft hover:border-faint hover:text-ink'
-            }`}
-          >
-            <span class="sr-only">{choice.placeholder}</span>
-            <select
-              name={choice.name}
-              value={choice.value}
-              onChange={onChange}
-              class={`${HIDDEN_ARROW} [field-sizing:content] h-9 max-w-52 rounded-full pr-8 pl-4`}
-            >
-              <Options choice={choice} />
-            </select>
-            <ChevronIcon class="pointer-events-none absolute right-2.5 size-4" />
-          </label>
+            choice={choice}
+            label={choice.placeholder}
+            look="pill"
+            onChange={onChange}
+          />
         ))}
         {children}
       </div>

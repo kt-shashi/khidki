@@ -8,7 +8,8 @@ export interface Choice {
   /** Shown when nothing is chosen, such as "Any field". */
   placeholder: string;
   value: string;
-  options: { value: string; label: string }[];
+  /** `count` says how many jobs an option leads to. */
+  options: { value: string; label: string; count?: string }[];
 }
 
 /** How many jobs there are in one place. */
@@ -66,7 +67,8 @@ export function placeChoice(market: string | undefined, counts: readonly PlaceCo
     value: market ?? '',
     options: places.map((place) => ({
       value: place.market,
-      label: `${marketName(place.market)} (${formatCount(place.jobs)})`,
+      label: marketName(place.market),
+      count: formatCount(place.jobs),
     })),
   };
 }
