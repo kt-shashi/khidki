@@ -261,6 +261,40 @@ describe('job boards', () => {
     });
   });
 
+  it('reads adzuna in Indian time, and drops the salaries it only predicts', async () => {
+    const page =
+      'https://api.adzuna.com/v1/api/jobs/in/search/1?results_per_page=50&sort_by=date&max_days_old=7';
+    const job = (id: string, extra: object) => ({
+      id,
+      title: 'Electrical Design Engineer',
+      company: { display_name: 'Acme' },
+      redirect_url: `https://www.adzuna.in/details/${id}?utm_source=x`,
+      location: { area: ['India', 'Karnataka', 'Bangalore'] },
+      description: 'R&D work, <5 years, and more …',
+      created: '2026-12-30T16:46:51Z',
+      contract_time: 'full_time',
+      salary_min: 1_200_000,
+      salary_max: 1_500_000,
+      ...extra,
+    });
+    const { http, requested } = pretendInternet({
+      [page]: {
+        results: [job('1', { salary_is_predicted: '0' }), job('2', { salary_is_predicted: '1' }), {}],
+      },
+    });
+    const feed = await CONNECTORS.adzuna.read({ source: 'adzuna', board: 'india' }, http);
+    expect(requested).toHaveLength(1);
+    expect(feed.size).toBe(3);
+    const [stated, predicted] = feed.jobs.map((raw) => listed(raw, 'adzuna'));
+    expect(stated).toMatchObject({
+      cities: ['bengaluru'],
+      employmentType: 'full-time',
+      salary: { min: 1_200_000, max: 1_500_000, currency: 'INR', period: 'year' },
+      postedAt: '2026-12-30T11:16:51.000Z',
+    });
+    expect(predicted?.salary).toBeNull();
+  });
+
   it('follows the jobicy cursor and reads its list of regions', async () => {
     const first = 'https://jobicy.com/api/jobs?count=100&geo=india%2Canywhere';
     const job = (id: number, jobGeo: string) => ({

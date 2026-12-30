@@ -32,6 +32,9 @@ seconds. Later reads ask only for changes: on a second read, 295 of 296 Ashby bo
    | `CONTACT_EMAIL`      | Where complaints and removal requests go. It will be public                                         |
    | `CRAWLER_USER_AGENT` | `KhidkiBot/0.1 (+https://you.github.io/khidki/sources/)`, so that publishers can see who is reading |
 
+   To add jobs from Adzuna, get a free key from [its developer site](https://developer.adzuna.com) and save it under **Secrets**
+   as `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Read [the decision](decisions/0008-adzuna.md) first. Without a key, Adzuna is left out.
+
 3. **Switch on Pages.** Under **Settings → Pages**, set **Source** to **GitHub Actions**.
 4. **Start the first run.** Under **Actions → Publish**, press **Run workflow**. After about ten minutes the site is at
    `https://<your name>.github.io/<repository>/`.

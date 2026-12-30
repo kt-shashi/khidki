@@ -104,6 +104,7 @@ export async function ingest(options: PipelineOptions): Promise<BoardOutcome[]> 
           source: board.source,
           board: board.board,
           coverage: connector.coverage,
+          lifetimeDays: connector.lifetimeDays,
           feedSize: feed.size,
           jobs,
           etag: feed.etag ?? null,

@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { loadKeys } from './config.ts';
 import { parseCsv, parseDirectory } from './directory.ts';
 import { loadBoards, loadOptOuts, saveBoards } from './registry.ts';
 
@@ -31,7 +32,16 @@ it('always reads the job-board feeds, and skips excluded boards', () => {
     'lever/acme',
     'himalayas/india',
     'jobicy/india',
+    'adzuna/india',
   ]);
+});
+
+it('collects the keys that sources need, and names those without one', () => {
+  const key = { site: 'api.test', settings: { id: 'TEST_ID', key: 'TEST_KEY' } };
+  const connectors = [{ source: 'adzuna', key } as const, { source: 'lever' } as const];
+  const found = { bySite: { 'api.test': { id: 'a', key: 'b' } }, missing: [] };
+  expect(loadKeys(connectors, { TEST_ID: 'a', TEST_KEY: 'b\n' })).toEqual(found);
+  expect(loadKeys(connectors, { TEST_ID: 'a', TEST_KEY: '' })).toEqual({ bySite: {}, missing: ['adzuna'] });
 });
 
 it('refuses an opt-out file it does not fully understand', () => {

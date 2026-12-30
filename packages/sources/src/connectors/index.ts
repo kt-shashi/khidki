@@ -1,5 +1,6 @@
 import type { SourceId } from '@khidki/core';
 import type { Connector } from '../connector.ts';
+import { adzuna } from './adzuna.ts';
 import { ashby } from './ashby.ts';
 import { greenhouse } from './greenhouse.ts';
 import { himalayas } from './himalayas.ts';
@@ -17,4 +18,5 @@ export const CONNECTORS: Readonly<Record<SourceId, Connector>> = {
   kula,
   himalayas,
   jobicy,
+  adzuna,
 };

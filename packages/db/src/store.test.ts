@@ -108,6 +108,11 @@ describe('saving a board', () => {
     store.saveBoard(read([old], recent));
     expect(store.saveBoard(read([], { ...recent, feedSize: 5, readAt: later(3) })).closed).toBe(0);
     expect(store.saveBoard(read([], { ...recent, feedSize: 5, readAt: later(31) })).closed).toBe(1);
+
+    const brief = { ...recent, feedSize: 5, lifetimeDays: 7 };
+    store.saveBoard(read([job({ ...recent })], brief));
+    expect(store.saveBoard(read([], { ...brief, readAt: later(6) })).closed).toBe(0);
+    expect(store.saveBoard(read([], { ...brief, readAt: later(9) })).closed).toBe(1);
   });
 });
 
