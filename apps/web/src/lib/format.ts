@@ -110,9 +110,13 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   other: 'Everything else',
 };
 
+/** A moment, as stored in the database or as lists carry it. */
+type Moment = string | number;
+const since = (moment: Moment, now: Date) => Math.max(0, now.getTime() - new Date(moment).getTime());
+
 /** Age at a glance: "2h", "5d", "3w", "4mo". */
-export function formatAge(iso: string, now: Date): string {
-  const age = Math.max(0, now.getTime() - Date.parse(iso));
+export function formatAge(moment: Moment, now: Date): string {
+  const age = since(moment, now);
   if (age < HOUR) return 'now';
   if (age < DAY) return `${Math.floor(age / HOUR)}h`;
   const days = Math.floor(age / DAY);
@@ -125,8 +129,8 @@ export function formatAge(iso: string, now: Date): string {
 const words = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
 
 /** Age in words: "2 hours ago", "yesterday". */
-export function formatAgo(iso: string, now: Date): string {
-  const age = Math.max(0, now.getTime() - Date.parse(iso));
+export function formatAgo(moment: Moment, now: Date): string {
+  const age = since(moment, now);
   if (age < HOUR) return 'less than an hour ago';
   if (age < DAY) return words.format(-Math.floor(age / HOUR), 'hour');
   const days = Math.floor(age / DAY);
@@ -135,13 +139,13 @@ export function formatAgo(iso: string, now: Date): string {
   return words.format(-Math.floor(days / 30), 'month');
 }
 
-export const isNew = (iso: string, now: Date) => now.getTime() - Date.parse(iso) < DAY;
+export const isNew = (moment: Moment, now: Date) => since(moment, now) < DAY;
 
 const indianDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' });
 
 /** The heading a job is listed under when jobs are in date order. */
-export function dayGroup(iso: string, now: Date): 'Today' | 'Yesterday' | 'This week' | 'Earlier' {
-  const day = indianDay.format(new Date(iso));
+export function dayGroup(moment: Moment, now: Date): 'Today' | 'Yesterday' | 'This week' | 'Earlier' {
+  const day = indianDay.format(new Date(moment));
   if (day >= indianDay.format(now)) return 'Today';
   if (day === indianDay.format(new Date(now.getTime() - DAY))) return 'Yesterday';
   return day > indianDay.format(new Date(now.getTime() - 7 * DAY)) ? 'This week' : 'Earlier';

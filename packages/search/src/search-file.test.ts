@@ -17,7 +17,7 @@ const jobs: JobCard[] = [
     employmentType: 'contract',
     salary: { min: 1_200_000, max: null, currency: 'INR', period: 'year' },
     skills: ['SQL', 'Python'],
-    listedAt: '2026-12-30T06:00:00.000Z',
+    listedAt: Date.parse('2026-12-30T06:00:00.000Z'),
     dateIsStated: true,
   },
   {
@@ -34,7 +34,7 @@ const jobs: JobCard[] = [
     employmentType: null,
     salary: null,
     skills: [],
-    listedAt: '2025-06-01T06:30:00.000Z',
+    listedAt: Date.parse('2025-06-01T06:30:00.000Z'),
     dateIsStated: false,
   },
 ];

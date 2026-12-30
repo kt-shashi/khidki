@@ -36,15 +36,14 @@ class SharedTexts {
     this.#lexicon = lexicon;
   }
 
-  /** Where the text is kept. `wording` is asked for only the first time. */
-  add(key: string, wording: () => string[]): number {
-    let place = this.#places.get(key);
-    if (place === undefined) {
-      place = this.texts.length;
-      this.#places.set(key, place);
-      this.texts.push(this.#lexicon.learn(...wording().map(wordsOf)));
-    }
-    return place;
+  /** Where the text for a key is kept, if it is known already. */
+  find(key: string): number | undefined {
+    return this.#places.get(key);
+  }
+
+  add(key: string, wording: string[]): number {
+    this.#places.set(key, this.texts.length);
+    return this.texts.push(this.#lexicon.learn(...wording.map(wordsOf))) - 1;
   }
 
   /** Which of the texts have a phrase. */
@@ -69,20 +68,18 @@ export class TextIndex {
   readonly #skills = new SharedTexts(this.#lexicon);
   readonly #places = new SharedTexts(this.#lexicon);
   readonly #entries: Entry[];
-  /** Which titles have a word, by the word's number. */
-  readonly #titlesWith: number[][] = [];
+  /** Which titles have a word, by the word's number. Made when first needed. */
+  #titlesWith: number[][] | undefined;
 
   constructor(jobs: readonly JobCard[]) {
     this.#entries = jobs.map((job) => this.#read(job));
-    this.#entries.forEach(({ title }, row) => {
-      for (const word of new Set(title)) (this.#titlesWith[word] ??= []).push(row);
-    });
   }
 
   /** From 0 to 1, how far each title is made of the same words as the title of one job. */
   titlesLike(row: number): Float32Array {
     const alike = new Float32Array(this.#entries.length);
     const words = new Set(this.#entries[row]?.title);
+    this.#titlesWith ??= titlesByWord(this.#entries);
     for (const word of words) {
       for (const other of this.#titlesWith[word] ?? []) {
         // A shared word counts over the length of both titles, so a long one gains nothing by being long.
@@ -155,15 +152,28 @@ export class TextIndex {
 
   #read(job: JobCard): Entry {
     const written = wordsOf(job.title);
-    const title = this.#lexicon.learn(written);
-    const company = this.#companies.add(job.company.slug, () => [job.company.name]);
-    const skills = job.skills.map((skill) => this.#skills.add(skill, () => [skill]));
-    const places = [
-      ...job.cities.map((slug) => this.#places.add(slug, () => cityWords(slug))),
-      this.#places.add(`${job.workMode} ${job.scope}`, () => modeWords(job)),
-    ];
-    return { title, written, company, skills, places };
+    const { slug, name } = job.company;
+    const mode = `${job.workMode} ${job.scope}`;
+    const places = job.cities.map(
+      (city) => this.#places.find(city) ?? this.#places.add(city, cityWords(city)),
+    );
+    places.push(this.#places.find(mode) ?? this.#places.add(mode, modeWords(job)));
+    return {
+      title: this.#lexicon.learn(written),
+      written,
+      company: this.#companies.find(slug) ?? this.#companies.add(slug, [name]),
+      skills: job.skills.map((skill) => this.#skills.find(skill) ?? this.#skills.add(skill, [skill])),
+      places,
+    };
   }
+}
+
+function titlesByWord(entries: readonly Entry[]): number[][] {
+  const titles: number[][] = [];
+  entries.forEach(({ title }, row) => {
+    for (const word of new Set(title)) (titles[word] ??= []).push(row);
+  });
+  return titles;
 }
 
 /**

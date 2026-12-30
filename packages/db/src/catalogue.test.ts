@@ -65,7 +65,7 @@ it('gives everything a page shows', () => {
     employmentType: null,
     salary,
     skills: ['Java'],
-    listedAt: NOW.toISOString(),
+    listedAt: NOW.getTime(),
     dateIsStated: false,
     source: 'greenhouse',
     url: 'https://jobs.example/a',
