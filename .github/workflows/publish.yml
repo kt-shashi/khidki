@@ -87,12 +87,14 @@ jobs:
           key: jobs-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: jobs-
       - name: Read the job feeds
-        id: read
-        # A change to the code can go online with the jobs already there.
         if: github.event_name != 'push' || steps.earlier.outputs.cache-matched-key == ''
         run: npm run ingest ${{ inputs.fresh && '-- --fresh' || '' }}
+      # A commit goes online with the jobs already there. If it adds a removal
+      # request, that takes effect here, within minutes.
+      - name: Apply removal requests
+        if: github.event_name == 'push' && steps.earlier.outputs.cache-matched-key != ''
+        run: npm run ingest -- --tidy
       - name: Keep the jobs for next time
-        if: steps.read.outcome == 'success'
         uses: actions/cache/save@v6
         with:
           path: data/khidki.db
