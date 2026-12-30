@@ -1,4 +1,4 @@
-import type { Scope, WorkMode } from '../job.ts';
+import type { Scope, WorkMode } from '../vocabulary.ts';
 import { tidy } from '../text/html.ts';
 import { isWorkAbroad } from './abroad.ts';
 import { CITIES, STATES, type City } from './cities.ts';
