@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './jobs.css' layer(components);
+@import './prose.css' layer(components);
 
 /* Anek, drawn by Ek Type in Mumbai. */
 @font-face {
@@ -101,6 +102,21 @@
   }
 }
 
+/* Pages use nearly the whole window, up to a size where a row of a list is still easy to follow. */
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+}
+
 @layer base {
   /* Anek runs small for its size, so the whole scale starts at 17px. */
   html {
@@ -143,17 +159,6 @@
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Moving between pages fades instead of flashing, in browsers that can. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.14s;
   }
 }
 
