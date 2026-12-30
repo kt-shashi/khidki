@@ -93,4 +93,6 @@ export const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (source, board)
   ) STRICT, WITHOUT ROWID;
   `,
+  // Searching moved to the visitor's browser, so the text index has no reader left.
+  'DROP TABLE jobs_text;',
 ];

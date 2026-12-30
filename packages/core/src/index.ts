@@ -14,7 +14,6 @@ export {
   type City,
 } from './location/cities.ts';
 export { placeJob, type Placement } from './location/place.ts';
-export { expandQuery } from './search/synonyms.ts';
 export { hasContactDetails } from './text/contact.ts';
 export { blocksToText, htmlToBlocks, tidy, type Block } from './text/html.ts';
 export { slugify } from './text/slug.ts';
