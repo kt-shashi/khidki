@@ -1,11 +1,4 @@
-import {
-  findCity,
-  marketOf,
-  type Category,
-  type JobCard,
-  type Level,
-  type WorkMode,
-} from '@khidki/core/browser';
+import { findCity, marketOf, type JobCard, type Level, type Role, type WorkMode } from '@khidki/core/browser';
 import { TextIndex } from './text-index.ts';
 
 export interface JobFilters {
@@ -14,7 +7,10 @@ export interface JobFilters {
   market?: string | undefined;
   workMode?: WorkMode | undefined;
   level?: Level | undefined;
-  category?: Category | undefined;
+  /** Any of these kinds of work. */
+  roles?: readonly Role[] | undefined;
+  /** Words that a title must not have, separated by commas. */
+  without?: string | undefined;
   /** An employer's slug. */
   company?: string | undefined;
   postedWithinDays?: number | undefined;
@@ -57,6 +53,13 @@ class Column {
     const number = this.#numbers.get(value);
     return (row) => this.values[row] === number;
   }
+
+  /** A test for any of several values, which lets every job through when none is asked for. */
+  isAny(values: readonly string[] | undefined): (row: number) => boolean {
+    if (!values?.length) return () => true;
+    const numbers = new Set(values.map((value) => this.#numbers.get(value)));
+    return (row) => numbers.has(this.values[row]);
+  }
 }
 
 /**
@@ -68,11 +71,11 @@ export class JobIndex {
   /** In the order lists show them when nothing is searched for. */
   readonly jobs: readonly JobCard[];
   #rows: Map<string, number> | undefined;
-  readonly #rowsByCategory = new Map<Category, number[]>();
+  readonly #rowsByRole = new Map<Role, number[]>();
   readonly #markets: string[][];
   readonly #workMode: Column;
   readonly #level: Column;
-  readonly #category: Column;
+  readonly #role: Column;
   readonly #company: Column;
   #text: TextIndex | undefined;
 
@@ -81,7 +84,7 @@ export class JobIndex {
     this.#markets = jobs.map(({ cities }) => marketsOf(cities));
     this.#workMode = new Column(jobs.map(({ workMode }) => workMode));
     this.#level = new Column(jobs.map(({ level }) => level));
-    this.#category = new Column(jobs.map(({ category }) => category));
+    this.#role = new Column(jobs.map(({ role }) => role));
     this.#company = new Column(jobs.map(({ company }) => company.slug));
   }
 
@@ -119,6 +122,16 @@ export class JobIndex {
       .sort((a, b) => b.jobs - a.jobs || a.market.localeCompare(b.market));
   }
 
+  /** How many jobs there are of each role under the other filters. Jobs that may not be counted are left out. */
+  countByRole(filters: JobFilters, now = new Date()): ReadonlyMap<Role, number> {
+    const counts = new Map<Role, number>();
+    for (const row of this.#select({ ...filters, roles: undefined }, now).rows) {
+      const job = this.jobs[row];
+      if (job && !job.credit) counts.set(job.role, (counts.get(job.role) ?? 0) + 1);
+    }
+    return counts;
+  }
+
   /** Jobs like this one at other employers. A title in the same words says most, then seniority and place. */
   similarTo(id: string, limit: number): JobCard[] {
     const here = this.#rowOf(id);
@@ -130,7 +143,7 @@ export class JobIndex {
     const sameMode = this.#workMode.values[here];
     const nearby = new Set(this.#markets[here]);
 
-    return this.#closest(this.#inCategory(job.category), limit, (row) => {
+    return this.#closest(this.#inRole(job.role), limit, (row) => {
       if (sameEmployer(row)) return 0;
       return (
         1 +
@@ -167,13 +180,25 @@ export class JobIndex {
     const tests = [
       this.#workMode.is(filters.workMode),
       this.#level.is(filters.level),
-      this.#category.is(filters.category),
+      this.#role.isAny(filters.roles),
+      this.#titleWithout(filters.without),
       this.#company.is(filters.company),
       (row: number) => !market || (this.#markets[row]?.includes(market) ?? false),
       (row: number) => this.#listedAt(row) >= since,
     ];
     const rows = scores ? [...scores.keys()].sort((a, b) => a - b) : [...this.jobs.keys()];
     return { rows: rows.filter((row) => tests.every((fits) => fits(row))), scores };
+  }
+
+  #titleWithout(words: string | undefined): (row: number) => boolean {
+    const unwanted = (words ?? '')
+      .split(',')
+      .map((word) => word.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .filter(Boolean);
+    if (unwanted.length === 0) return () => true;
+    // From the start of a word on, so that "design" also leaves out "designer".
+    const pattern = new RegExp(`(?<![\\p{L}\\p{N}])(?:${unwanted.join('|')})`, 'iu');
+    return (row) => !pattern.test(this.jobs[row]?.title ?? '');
   }
 
   #counted(rows: number[]): number {
@@ -205,12 +230,12 @@ export class JobIndex {
     return this.#rows.get(id);
   }
 
-  #inCategory(category: Category): number[] {
-    let rows = this.#rowsByCategory.get(category);
+  #inRole(role: Role): number[] {
+    let rows = this.#rowsByRole.get(role);
     if (!rows) {
-      const fits = this.#category.is(category);
+      const fits = this.#role.is(role);
       rows = [...this.jobs.keys()].filter(fits);
-      this.#rowsByCategory.set(category, rows);
+      this.#rowsByRole.set(role, rows);
     }
     return rows;
   }

@@ -1,9 +1,26 @@
-import { findCity, marketName, marketOf, type JobCard } from '@khidki/core/browser';
+import { findCity, marketName, marketOf, roleName, type JobCard, type Role } from '@khidki/core/browser';
 import { Lexicon, includes, wordsOf } from './lexicon.ts';
 import { expandQuery } from './synonyms.ts';
 
 /** How much a match counts, by where it is found. */
-const WEIGHT = { title: 10, company: 6, skill: 3, place: 1 } as const;
+const WEIGHT = { title: 10, role: 7, company: 6, skill: 3, place: 1 } as const;
+
+/** What people type for a role, whatever the employer calls it. Other roles go by their name. */
+const ROLE_WORDS: Partial<Record<Role, string[]>> = {
+  backend: ['backend developer', 'backend engineer', 'back end software'],
+  frontend: ['frontend developer', 'frontend engineer', 'front end software', 'web developer'],
+  fullstack: ['full stack developer', 'full stack engineer', 'fullstack software'],
+  mobile: ['mobile app developer', 'mobile engineer'],
+  devops: ['devops engineer', 'cloud engineer'],
+  qa: ['qa engineer', 'software tester'],
+  security: ['cyber security engineer', 'security analyst'],
+  it: ['technical support engineer', 'it support'],
+  'data-science': ['data scientist', 'data science'],
+  ai: ['ai engineer', 'machine learning engineer'],
+  service: ['customer support executive', 'customer success'],
+  accounts: ['accountant', 'accounts'],
+  recruiting: ['recruiter'],
+};
 
 /** Words that say nothing about which job someone wants. */
 const FILLER = new Set([
@@ -56,6 +73,7 @@ interface Entry {
   title: number[];
   /** The title's words as they are written, to tell "Accounting" from "Account". */
   written: string[];
+  role: number;
   company: number;
   skills: number[];
   places: number[];
@@ -67,6 +85,7 @@ export class TextIndex {
   readonly #companies = new SharedTexts(this.#lexicon);
   readonly #skills = new SharedTexts(this.#lexicon);
   readonly #places = new SharedTexts(this.#lexicon);
+  readonly #roles = new SharedTexts(this.#lexicon);
   readonly #entries: Entry[];
   /** Which titles have a word, by the word's number. Made when first needed. */
   #titlesWith: number[][] | undefined;
@@ -135,6 +154,7 @@ export class TextIndex {
   /** How much a phrase says about each job that has it. */
   #weigh(phrase: readonly number[]): Map<number, number> {
     const companies = this.#companies.having(phrase);
+    const roles = this.#roles.having(phrase);
     const skills = this.#skills.having(phrase);
     const places = this.#places.having(phrase);
 
@@ -142,6 +162,7 @@ export class TextIndex {
     this.#entries.forEach((entry, row) => {
       const weight =
         (includes(entry.title, phrase) ? WEIGHT.title : 0) +
+        (roles[entry.role] ? WEIGHT.role : 0) +
         (companies[entry.company] ? WEIGHT.company : 0) +
         (entry.skills.some((skill) => skills[skill]) ? WEIGHT.skill : 0) +
         (entry.places.some((place) => places[place]) ? WEIGHT.place : 0);
@@ -161,6 +182,8 @@ export class TextIndex {
     return {
       title: this.#lexicon.learn(written),
       written,
+      role:
+        this.#roles.find(job.role) ?? this.#roles.add(job.role, ROLE_WORDS[job.role] ?? [roleName(job.role)]),
       company: this.#companies.find(slug) ?? this.#companies.add(slug, [name]),
       skills: job.skills.map((skill) => this.#skills.find(skill) ?? this.#skills.add(skill, [skill])),
       places,

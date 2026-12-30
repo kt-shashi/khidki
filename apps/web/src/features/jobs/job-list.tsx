@@ -1,7 +1,6 @@
-import type { JobCard } from '@khidki/core/browser';
+import { groupOf, roleName, type JobCard } from '@khidki/core/browser';
 import { SaveJob } from '@/features/saved/save-job';
 import {
-  CATEGORY_LABELS,
   MODE_LABELS,
   dayGroup,
   formatAge,
@@ -44,14 +43,14 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
   const experience = formatExperience(job);
   return (
     <li class="job">
-      <span class="tile" data-hue={job.category} aria-hidden="true">
+      <span class="tile" data-hue={groupOf(job.role)} aria-hidden="true">
         {initialOf(job.company.name)}
       </span>
       <div>
         <h3>
           <a href={to(path)}>{job.title}</a>
         </h3>
-        <p class="job-company">{showCompany ? job.company.name : CATEGORY_LABELS[job.category]}</p>
+        <p class="job-company">{showCompany ? job.company.name : roleName(job.role)}</p>
         {job.credit && <CreditLink to={job.credit} />}
       </div>
       <Facts
@@ -83,7 +82,7 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
 interface JobListProps {
   jobs: readonly JobCard[];
   now: Date;
-  /** Off on a company's own page, where rows name the field of work instead. */
+  /** Off on a company's own page, where rows name the kind of work instead. */
   showCompany?: boolean;
 }
 

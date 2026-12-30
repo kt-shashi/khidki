@@ -8,12 +8,17 @@ const read = (query: string) => parseSearch(new URLSearchParams(query));
 
 describe('parseSearch', () => {
   it('reads every filter from an address', () => {
-    expect(read('?q=+react+&place=delhi-ncr&mode=hybrid&field=data&level=fresher&within=7&page=3')).toEqual({
+    expect(
+      read(
+        '?q=+react+&place=delhi-ncr&mode=hybrid&role=backend&role=nonsense&role=ai&not=intern&level=fresher&within=7&page=3',
+      ),
+    ).toEqual({
       filters: {
         query: 'react',
         market: 'delhi-ncr',
         workMode: 'hybrid',
-        category: 'data',
+        roles: ['backend', 'ai'],
+        without: 'intern',
         level: 'fresher',
         postedWithinDays: 7,
       },
@@ -33,6 +38,14 @@ describe('parseSearch', () => {
   });
 });
 
+it('writes a whole field as one word, and still reads the names fields had before', () => {
+  const { filters } = read('?field=people&role=backend');
+  expect(filters.roles).toEqual(['backend', 'recruiting', 'hr']);
+  expect(searchPath(filters)).toBe('/search/?role=backend&field=people');
+  expect(read('?field=engineering').filters.roles).toContain('mechanical');
+  expect(read('?field=nonsense').filters.roles).toBeUndefined();
+});
+
 it('writes addresses that read back as the same search', () => {
   const filters = { query: 'c++ & rust', market: 'pune', postedWithinDays: 3 };
   const path = searchPath(filters, 2);
@@ -44,10 +57,16 @@ it('writes addresses that read back as the same search', () => {
 it.each([
   [{}, 1, '1 job'],
   [{ query: 'react', market: 'bengaluru' }, 1234, '1,234 jobs for “react” in Bengaluru'],
-  [{ workMode: 'remote', category: 'data' } as const, 5, '5 remote data and AI jobs'],
+  [{ workMode: 'remote', roles: ['backend'] } as const, 5, '5 remote backend jobs'],
   [{ level: 'intern', market: 'delhi-ncr' } as const, 2, '2 internships in Delhi NCR'],
   [{ level: 'fresher', postedWithinDays: 1 } as const, 9, '9 jobs from the last day, open to freshers'],
-  [{ workMode: 'onsite', category: 'people' } as const, 3, '3 in-office people and HR jobs'],
+  [{ roles: ['devops', 'backend', 'qa'], market: 'pune' } as const, 8, '8 jobs in 3 roles in Pune'],
+  [
+    { roles: ['devops', 'backend'], without: 'lead' } as const,
+    8,
+    '8 DevOps and cloud or backend jobs without “lead”',
+  ],
+  [{ workMode: 'onsite', roles: ['recruiting', 'hr'] } as const, 3, '3 in-office people and HR jobs'],
 ])('says a search back in plain words: %o', (filters, total, expected) => {
   expect(describeSearch(filters, total)).toBe(expected);
 });
@@ -75,8 +94,8 @@ describe('the choices of the search form', () => {
   });
 
   it('remember what was chosen', () => {
-    const values = choicesFor({ category: 'data', postedWithinDays: 7 }).map(({ value }) => value);
-    expect(values).toEqual(['data', '', '', '7']);
+    const values = choicesFor({ level: 'mid', postedWithinDays: 7 }).map(({ value }) => value);
+    expect(values).toEqual(['mid', '', '7']);
   });
 });
 

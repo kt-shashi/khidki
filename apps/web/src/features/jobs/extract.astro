@@ -1,6 +1,6 @@
 ---
 import { findSource } from '@khidki/core';
-import type { ListedJob } from '@khidki/core/browser';
+import { groupOf, type ListedJob } from '@khidki/core/browser';
 import { to } from '@/lib/links';
 import { jobSlug } from './job-path';
 
@@ -35,7 +35,7 @@ const LINK = 'text-ink underline decoration-1 underline-offset-4';
       <h2 class="text-xl font-[560]">Skills mentioned</h2>
       <ul class="mt-3 flex flex-wrap gap-2">
         {job.skills.map((skill) => (
-          <li class="chip" data-hue={job.category}>
+          <li class="chip" data-hue={groupOf(job.role)}>
             {skill}
           </li>
         ))}

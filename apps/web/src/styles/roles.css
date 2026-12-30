@@ -1,0 +1,162 @@
+/* The list of roles. A panel under its button, and a sheet at the bottom of a phone. */
+.roles-button {
+  anchor-name: --roles;
+  padding-inline: 1rem 2.1rem;
+  height: calc(2.25rem + 2px);
+}
+
+.roles-panel {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--field);
+  padding: 0;
+  overflow: hidden;
+  box-shadow: var(--float);
+  color: var(--ink);
+}
+.roles-panel:popover-open {
+  display: flex;
+}
+@media (width < 40rem) {
+  .roles-panel {
+    inset: auto 0 0;
+    margin: 0;
+    border-radius: 1.1rem 1.1rem 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 82dvh;
+  }
+  .roles-panel::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+@media (width >= 40rem) {
+  .roles-panel {
+    width: min(56rem, 100vw - 4rem);
+    max-height: min(33rem, 78dvh);
+  }
+  @supports (anchor-name: --roles) {
+    .roles-panel {
+      position-anchor: --roles;
+      /* Above or below its button, wherever there is more room, and never past the edge of the window. */
+      position-area: block-end span-inline-end;
+      position-try: most-height flip-block;
+      inset: auto;
+      margin: 0.6rem 0;
+      max-height: min(33rem, 100% - 1.2rem);
+    }
+  }
+}
+
+.roles {
+  columns: 15rem;
+  column-gap: 1.5rem;
+  padding: 1rem 1.1rem 0.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+.roles fieldset {
+  margin-bottom: 1rem;
+  break-inside: avoid;
+}
+.roles label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 0.5rem;
+  padding: 0.22rem 0.5rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.roles label:hover {
+  background: var(--hover);
+}
+.roles label:has(:checked) {
+  background: var(--tint);
+  color: var(--tone);
+}
+.roles label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.roles .roles-field {
+  font-weight: 560;
+}
+.roles span {
+  margin-left: auto;
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.roles label:has(:checked) span {
+  color: inherit;
+}
+
+/* A small pane in the colour of the field, with a tick once chosen. */
+.roles input {
+  display: grid;
+  flex: none;
+  place-items: center;
+  appearance: none;
+  outline: none;
+  border: 1.5px solid var(--glow);
+  border-radius: 4px;
+  width: 0.95rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+.roles input:checked {
+  background: var(--glow);
+}
+.roles input:checked::after {
+  border: solid #14141a;
+  border-width: 0 2px 2px 0;
+  width: 0.3rem;
+  height: 0.58rem;
+  content: '';
+  rotate: 42deg;
+  translate: 0 -0.06rem;
+}
+
+.roles-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 0.65rem 1.1rem;
+}
+.roles-foot label {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  color: var(--soft);
+}
+.roles-foot input {
+  flex: 1 1 9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--wall);
+  padding-inline: 0.75rem;
+  min-width: 0;
+  max-width: 20rem;
+  height: 2.25rem;
+  color: var(--ink);
+}
+.roles-foot input::placeholder {
+  color: var(--faint);
+}
+.roles-foot button {
+  border-radius: 0.55rem;
+  background: var(--color-lamp);
+  padding-inline: 1.1rem;
+  height: 2.25rem;
+  color: var(--color-on-lamp);
+  font-weight: 560;
+}

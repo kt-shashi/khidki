@@ -1,3 +1,4 @@
+import type { Role } from '@khidki/core/browser';
 import type { JobIndex, JobPage } from '@khidki/search';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Pagination } from '@/components/pagination';
@@ -8,7 +9,10 @@ import { describeSearch } from './describe';
 import { Elsewhere } from './elsewhere';
 import { PAGE_SIZE, isFiltered, parseSearch, searchPath, type SearchState } from './filters';
 import { loadIndex } from './load-index';
+import { RememberSearch } from './remember-search';
 import { SearchForm } from './search-form';
+
+const NO_COUNTS: ReadonlyMap<Role, number> = new Map();
 
 type Loaded = JobIndex | 'loading' | 'failed';
 
@@ -66,6 +70,7 @@ export function SearchApp() {
     return {
       ...searchWith(index, state, visit.now),
       places: index.countByMarket(filters, visit.now),
+      roles: index.countByRole(filters, visit.now),
       now: visit.now,
     };
   }, [visit, index, state, filters]);
@@ -90,6 +95,9 @@ export function SearchApp() {
         query={filters.query ?? ''}
         place={placeChoice(filters.market, found?.places ?? [])}
         choices={choicesFor(filters)}
+        roles={filters.roles}
+        without={filters.without}
+        roleCounts={found?.roles ?? NO_COUNTS}
         onSearch={(params) => go(searchPath(parseSearch(params).filters))}
       >
         {isFiltered(filters) && (
@@ -100,6 +108,9 @@ export function SearchApp() {
           >
             Clear
           </button>
+        )}
+        {isFiltered(filters) && (
+          <RememberSearch path={searchPath(filters)} label={describeSearch(filters, null)} />
         )}
       </SearchForm>
 

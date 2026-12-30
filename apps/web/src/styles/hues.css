@@ -23,8 +23,12 @@
   );
 }
 
-[data-hue='engineering'] {
+[data-hue='software'] {
   --hue: 255;
+}
+[data-hue='core'] {
+  --hue: 235;
+  --vivid: 0.4;
 }
 [data-hue='data'] {
   --hue: 295;

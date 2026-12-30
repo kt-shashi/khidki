@@ -13,7 +13,7 @@ const job = (overrides: Partial<JobCard> = {}): JobCard => ({
   scope: 'india',
   workMode: 'onsite',
   cities: ['bengaluru'],
-  category: 'engineering',
+  role: 'backend',
   level: 'mid',
   minYears: 3,
   maxYears: 5,
@@ -30,11 +30,17 @@ const titles = (jobs: JobCard[]) => jobs.map(({ title }) => title);
 
 const index = new JobIndex([
   job({ title: 'Backend Software Engineer', skills: ['JavaScript', 'Kafka'] }),
-  job({ title: 'Data Analyst', category: 'data', cities: ['gurugram'], level: 'fresher', skills: ['SQL'] }),
+  job({
+    title: 'Data Analyst',
+    role: 'data-analyst',
+    cities: ['gurugram'],
+    level: 'fresher',
+    skills: ['SQL'],
+  }),
   job({ title: 'C++ Developer', cities: ['noida', 'gurugram'], skills: ['C++'] }),
   job({
     title: 'Account Executive',
-    category: 'sales',
+    role: 'sales',
     scope: 'remote-india',
     workMode: 'remote',
     cities: [],
@@ -113,7 +119,11 @@ describe('filtering', () => {
     [{ market: 'delhi-ncr' }, 2],
     [{ workMode: 'remote' }, 1],
     [{ level: 'fresher' }, 1],
-    [{ category: 'sales' }, 1],
+    [{ roles: ['sales'] }, 1],
+    [{ roles: ['sales', 'data-analyst'] }, 2],
+    [{ without: 'data, account' }, 2],
+    [{ without: ' , c++' }, 3],
+    [{ without: 'ngine' }, 4],
     [{ postedWithinDays: 7 }, 3],
     [{ company: 'acme' }, 4],
     [{ company: 'acme', market: 'nowhere' }, 0],
@@ -128,6 +138,19 @@ describe('filtering', () => {
       { market: 'bengaluru', jobs: 1 },
     ]);
   });
+});
+
+it('finds a role by what people call it, and not only by the title', () => {
+  const among = new JobIndex([
+    job({ title: 'SDE II', role: 'backend' }),
+    job({ title: 'Design Engineer', role: 'mechanical' }),
+    job({ title: 'Backend Developer', role: 'backend' }),
+  ]);
+  expect(find({ query: 'backend developer' }, among)).toEqual(['Backend Developer', 'SDE II']);
+  expect([...among.countByRole({ roles: ['backend'] }, NOW)]).toEqual([
+    ['backend', 2],
+    ['mechanical', 1],
+  ]);
 });
 
 it('finds jobs that may not be counted, and leaves them out of every number', () => {
@@ -151,22 +174,28 @@ it('pages through results without repeating or losing any', () => {
 });
 
 describe('jobs like another', () => {
-  const here = job({ title: 'Senior Data Analyst', category: 'data', cities: ['pune'], level: 'senior' });
+  const here = job({ title: 'Senior Data Analyst', role: 'data-analyst', cities: ['pune'], level: 'senior' });
   const among = new JobIndex([
     here,
-    job({ title: 'Data Engineer', category: 'data', company: at('Globex'), cities: ['pune'], level: 'mid' }),
+    job({
+      title: 'Data Engineer',
+      role: 'data-analyst',
+      company: at('Globex'),
+      cities: ['pune'],
+      level: 'mid',
+    }),
     job({
       title: 'Data Analyst',
-      category: 'data',
+      role: 'data-analyst',
       company: at('Initech'),
       cities: ['pune'],
       level: 'senior',
     }),
-    job({ title: 'Senior Data Analyst', category: 'data', cities: ['pune'], level: 'senior' }),
-    job({ title: 'Data Analyst', category: 'finance', company: at('Umbrella') }),
+    job({ title: 'Senior Data Analyst', role: 'data-analyst', cities: ['pune'], level: 'senior' }),
+    job({ title: 'Data Analyst', role: 'finance', company: at('Umbrella') }),
   ]);
 
-  it('come from other employers in the same field, closest first', () => {
+  it('come from other employers of the same role, closest first', () => {
     expect(among.similarTo(here.id, 5).map(({ company }) => company.name)).toEqual(['Initech', 'Globex']);
     expect(among.similarTo(here.id, 1)).toHaveLength(1);
     expect(among.similarTo('unknown', 5)).toEqual([]);

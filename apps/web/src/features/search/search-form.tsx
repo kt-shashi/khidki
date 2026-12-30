@@ -1,3 +1,4 @@
+import type { Role } from '@khidki/core/browser';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { SearchIcon } from '@/components/icons';
@@ -5,11 +6,15 @@ import { to } from '@/lib/links';
 import type { Choice } from './choices';
 import { Dropdown } from './dropdown';
 import { PARAMS } from './filters';
+import { RolePicker } from './role-picker';
 
 interface SearchFormProps {
   query: string;
   place: Choice;
   choices: Choice[];
+  roles?: readonly Role[] | undefined;
+  without?: string | undefined;
+  roleCounts: ReadonlyMap<Role, number>;
   /**
    * Answers a search on the spot. Without it, this is a plain form that opens
    * the search page, and `browser/search-form.ts` adds the small comforts.
@@ -18,7 +23,16 @@ interface SearchFormProps {
   children?: ComponentChildren;
 }
 
-export function SearchForm({ query, place, choices, onSearch, children }: SearchFormProps) {
+export function SearchForm({
+  query,
+  place,
+  choices,
+  roles = [],
+  without = '',
+  roleCounts,
+  onSearch,
+  children,
+}: SearchFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -31,7 +45,7 @@ export function SearchForm({ query, place, choices, onSearch, children }: Search
     if (!formRef.current || !onSearch) return;
     const params = new URLSearchParams();
     for (const [name, value] of new FormData(formRef.current)) {
-      if (typeof value === 'string' && value.trim()) params.set(name, value.trim());
+      if (typeof value === 'string' && value.trim()) params.append(name, value.trim());
     }
     onSearch(params);
   };
@@ -74,6 +88,7 @@ export function SearchForm({ query, place, choices, onSearch, children }: Search
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-2 text-[0.94rem]">
+        <RolePicker chosen={roles} without={without} counts={roleCounts} onChange={onChange} />
         {choices.map((choice) => (
           <Dropdown
             key={choice.name}
