@@ -7,7 +7,7 @@ import { to } from '@/lib/links';
 import { choicesFor, placeChoice } from './choices';
 import { describeSearch } from './describe';
 import { Elsewhere } from './elsewhere';
-import { PAGE_SIZE, isFiltered, parseSearch, searchPath, type SearchState } from './filters';
+import { PAGE_SIZE, isFiltered, parseSearch, searchPath, type SearchState } from '@khidki/search';
 import { loadIndex } from './load-index';
 import { RememberSearch } from './remember-search';
 import { SearchForm } from './search-form';

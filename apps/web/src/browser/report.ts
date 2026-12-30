@@ -1,4 +1,4 @@
-import { jobSlugIn } from '@/features/jobs/job-path';
+import { jobSlugIn } from '@khidki/search';
 import { to } from '@/lib/links';
 
 /** Someone came here from a job's page: say which job, and put it into the email they are about to write. */

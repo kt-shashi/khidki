@@ -1,5 +1,5 @@
 import type { JobToSave } from '@/features/saved/store';
-import { askWhetherOpen } from './live-check';
+import { askWhetherOpen } from '@khidki/core/browser';
 import { savedJobs } from './saved-jobs';
 
 /** An element whose looks depend on what is saved. */

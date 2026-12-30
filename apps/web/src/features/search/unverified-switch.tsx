@@ -1,6 +1,6 @@
 import { CheckIcon } from '@/components/icons';
 import { formatCount } from '@/lib/format';
-import { PARAMS } from './filters';
+import { PARAMS } from '@khidki/search';
 
 interface UnverifiedSwitchProps {
   on: boolean;

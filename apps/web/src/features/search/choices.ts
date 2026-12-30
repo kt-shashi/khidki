@@ -1,7 +1,7 @@
 import { LEVELS, WORK_MODES, marketName } from '@khidki/core/browser';
 import type { JobFilters } from '@khidki/search';
 import { LEVEL_LABELS, MODE_LABELS, formatCount } from '@/lib/format';
-import { PARAMS, WITHIN_DAYS } from './filters';
+import { PARAMS, WITHIN_DAYS } from '@khidki/search';
 
 interface Option {
   value: string;

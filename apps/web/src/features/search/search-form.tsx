@@ -5,7 +5,7 @@ import { SearchIcon } from '@/components/icons';
 import { to } from '@/lib/links';
 import type { Choice } from './choices';
 import { Dropdown } from './dropdown';
-import { PARAMS } from './filters';
+import { PARAMS } from '@khidki/search';
 import { RolePicker } from './role-picker';
 import { UnverifiedSwitch } from './unverified-switch';
 
