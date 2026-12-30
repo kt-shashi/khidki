@@ -21,8 +21,8 @@ const jobSchema = z.object({
 });
 
 const PAGE_SIZE = 50;
-/** 25 requests a run and three runs a day stay well under the limits of a free key. */
-const MOST_PAGES = 25;
+/** Eight requests a run and three runs a day come to 24, because a free key allows few calls. */
+const MOST_PAGES = 8;
 
 const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 

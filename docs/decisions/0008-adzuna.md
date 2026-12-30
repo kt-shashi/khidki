@@ -35,5 +35,5 @@ To leave Adzuna out, remove its two secrets or add `adzuna` to `sources` in `dat
 
 ## Limits
 
-A run asks for 25 pages of 50 jobs, about 2,250 requests a month. Taking everything would also pass the 1 GB that GitHub Pages
+A run asks for 8 pages of 50 jobs, so three runs a day make 24 requests. Taking everything would also pass the 1 GB that GitHub Pages
 allows for a site.
