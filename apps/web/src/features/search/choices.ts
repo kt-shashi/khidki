@@ -3,13 +3,21 @@ import type { JobFilters } from '@khidki/search';
 import { CATEGORY_LABELS, LEVEL_LABELS, MODE_LABELS, formatCount } from '@/lib/format';
 import { PARAMS, WITHIN_DAYS } from './filters';
 
+interface Option {
+  value: string;
+  label: string;
+  /** How many jobs it leads to. */
+  count?: string;
+  /** Its colour, by a name from hues.css. */
+  hue?: string;
+}
+
 export interface Choice {
   name: string;
   /** Shown when nothing is chosen, such as "Any field". */
   placeholder: string;
   value: string;
-  /** `count` says how many jobs an option leads to. */
-  options: { value: string; label: string; count?: string }[];
+  options: Option[];
 }
 
 /** How many jobs there are in one place. */
@@ -28,13 +36,15 @@ const WITHIN_LABELS: Record<number, string> = {
 const labelled = <T extends string | number>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value: String(value), label: labels[value] }));
 
+const coloured = (options: Option[]) => options.map((option) => ({ ...option, hue: option.value }));
+
 export function choicesFor(filters: JobFilters): Choice[] {
   return [
     {
       name: PARAMS.category,
       placeholder: 'Any field',
       value: filters.category ?? '',
-      options: labelled(CATEGORIES, CATEGORY_LABELS),
+      options: coloured(labelled(CATEGORIES, CATEGORY_LABELS)),
     },
     {
       name: PARAMS.level,
@@ -46,7 +56,7 @@ export function choicesFor(filters: JobFilters): Choice[] {
       name: PARAMS.workMode,
       placeholder: 'Office or remote',
       value: filters.workMode ?? '',
-      options: labelled(WORK_MODES, MODE_LABELS),
+      options: coloured(labelled(WORK_MODES, MODE_LABELS)),
     },
     {
       name: PARAMS.postedWithinDays,

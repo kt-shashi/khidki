@@ -20,8 +20,8 @@ export function Dropdown({ choice, label, look, onChange }: DropdownProps) {
       <span class="sr-only">{label}</span>
       <select name={choice.name} value={choice.value} onChange={onChange}>
         <option value="">{choice.placeholder}</option>
-        {choice.options.map(({ value, label: text, count }) => (
-          <option key={value} value={value} data-count={count}>
+        {choice.options.map(({ value, label: text, count, hue }) => (
+          <option key={value} value={value} data-count={count} data-hue={hue}>
             {text}
           </option>
         ))}

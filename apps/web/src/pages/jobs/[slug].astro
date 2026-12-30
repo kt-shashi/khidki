@@ -9,7 +9,7 @@ import Extract from '@/features/jobs/extract.astro';
 import { JobList } from '@/features/jobs/job-list';
 import { jobSlug } from '@/features/jobs/job-path';
 import Page from '@/layouts/page.astro';
-import { MODE_LABELS, formatExperience, formatPlace, formatSalary } from '@/lib/format';
+import { MODE_LABELS, formatExperience, formatPlace, formatSalary, initialOf } from '@/lib/format';
 import { to } from '@/lib/links';
 
 export function getStaticPaths() {
@@ -54,11 +54,14 @@ const description = `${facts.join(' · ')}. ${summary}`.slice(0, 200);
     <article class="max-w-3xl">
       <a
         href={to(`/companies/${job.company.slug}/`)}
-        class="text-[1.06rem] text-soft transition-colors hover:text-ink"
+        class="flex w-fit items-center gap-3 text-[1.06rem] text-soft transition-colors hover:text-ink"
       >
+        <span class="tile" data-hue={job.category} aria-hidden="true">
+          {initialOf(job.company.name)}
+        </span>
         {job.company.name}
       </a>
-      <h1 class="mt-2 text-[clamp(1.9rem,5vw,2.9rem)] leading-[1.06] font-[560] tracking-[-0.025em] [overflow-wrap:anywhere]">
+      <h1 class="mt-4 text-[clamp(1.9rem,5vw,2.9rem)] leading-[1.06] font-[560] tracking-[-0.025em] [overflow-wrap:anywhere]">
         {job.title}
       </h1>
       <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[1.06rem]">

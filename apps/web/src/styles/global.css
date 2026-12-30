@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './dropdown.css' layer(components);
+@import './hues.css' layer(components);
 @import './jobs.css' layer(components);
 @import './prose.css' layer(components);
 
@@ -31,9 +32,10 @@
 }
 
 /*
- * The look is a plain wall with window light falling on it.
- * Everything is wall, ink and one colour of light. The light marks what is new
- * or chosen, and is never used for text, where it would be too pale to read.
+ * The look is a plain wall with light falling on it through coloured glass.
+ * Yellow is the site's own colour. It marks what is new or chosen and the one
+ * button that matters most, and is never used for text, where it would be too
+ * pale to read. The colours of the fields of work are in hues.css.
  */
 :root {
   color-scheme: light;
@@ -63,7 +65,7 @@
     --faint: #8b8b94;
     --light: #ffb52e;
     --beam: #ffb52e;
-    --beam-strength: 0.22;
+    --beam-strength: 0.3;
     --lift: none;
     --float: 0 20px 44px -10px rgb(0 0 0 / 0.7);
   }
@@ -80,7 +82,7 @@
   --faint: #8b8b94;
   --light: #ffb52e;
   --beam: #ffb52e;
-  --beam-strength: 0.22;
+  --beam-strength: 0.3;
   --lift: none;
   --float: 0 20px 44px -10px rgb(0 0 0 / 0.7);
 }
@@ -94,6 +96,8 @@
   --color-soft: var(--soft);
   --color-faint: var(--faint);
   --color-light: var(--light);
+  --color-lamp: #ffb829;
+  --color-on-lamp: #1a1a1e;
   --shadow-lift: var(--lift);
   --font-sans: Anek, 'Anek Fallback', ui-sans-serif, system-ui, sans-serif;
   --animate-daybreak: daybreak 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -164,6 +168,14 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.window-light {
+  --glass-gold: var(--beam);
+  --glass-coral: light-dark(#ff9a76, #ff8a5c);
+  --glass-rose: light-dark(#f98bb4, #f472a8);
+  --glass-teal: light-dark(#5fd3c0, #2fc4ae);
+  --glass-blue: light-dark(#7fb2ff, #5b97ff);
 }
 
 /* The slant and the strength are set by first-paint.js, from the time in India. */

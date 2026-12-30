@@ -81,6 +81,10 @@ export function formatPlace(job: { cities: string[]; scope: Scope }): string {
   return names.join(', ') + (more > 0 ? ` +${more}` : '');
 }
 
+/** The first letter or digit of a name, for a tile. */
+export const initialOf = (name: string) =>
+  /[\p{L}\p{N}]/u.exec(name.normalize('NFKD'))?.[0].toUpperCase() ?? '#';
+
 export const MODE_LABELS: Record<WorkMode, string> = {
   onsite: 'In office',
   hybrid: 'Hybrid',
