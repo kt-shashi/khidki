@@ -1,0 +1,122 @@
+name: Publish
+
+# Reads the job feeds, builds the site and puts it on GitHub Pages. Nothing goes
+# online until Pages is switched on for the repository: see docs/running-it.md.
+
+on:
+  schedule:
+    # Before the working day in India, after lunch, and in the evening. Not on
+    # the hour, when GitHub is busiest and may skip a run.
+    - cron: '17 6,13,20 * * *'
+      timezone: Asia/Kolkata
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: Only try it. Read the feeds and build the site, but put nothing online.
+        type: boolean
+        default: false
+      fresh:
+        description: Read every feed in full. Needed once after a change to how jobs are read.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run at a time, and none cut short: half a read would be wasted on everyone.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: Is Pages switched on?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      live: ${{ steps.pages.outputs.live }}
+      address: ${{ steps.pages.outputs.address }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name || github.repository }}
+        run: |
+          if address=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq 'select(.build_type == "workflow").html_url' 2>/dev/null) && [ -n "$address" ]; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            address="https://${OWNER,,}.github.io/${NAME##*/}"
+            echo "live=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pages is off, so nothing will be published. Switch it on under Settings, Pages, Source: GitHub Actions."
+          fi
+          echo "address=${address%/}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Read and build
+    needs: look
+    if: needs.look.outputs.live == 'true' || inputs.trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE_URL: ${{ needs.look.outputs.address }}
+      REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+      OPERATOR_NAME: ${{ vars.OPERATOR_NAME }}
+      CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+      CRAWLER_USER_AGENT: ${{ vars.CRAWLER_USER_AGENT }}
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      # The database lives in GitHub's cache between runs. If it is gone, the
+      # worker simply reads every feed in full again.
+      - name: Fetch the jobs from last time
+        id: earlier
+        uses: actions/cache/restore@v6
+        with:
+          path: data/khidki.db
+          key: jobs-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: jobs-
+      - name: Read the job feeds
+        id: read
+        # A change to the code can go online with the jobs already there.
+        if: github.event_name != 'push' || steps.earlier.outputs.cache-matched-key == ''
+        run: npm run ingest ${{ inputs.fresh && '-- --fresh' || '' }}
+      - name: Keep the jobs for next time
+        if: steps.read.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: data/khidki.db
+          key: jobs-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - run: npm run build
+      - run: npm run verify
+      - uses: actions/upload-pages-artifact@v5
+        if: needs.look.outputs.live == 'true' && !inputs.trial
+        with:
+          path: apps/web/dist
+
+  publish:
+    name: Put it online
+    needs: [look, build]
+    if: needs.look.outputs.live == 'true' && !inputs.trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
