@@ -7,6 +7,7 @@ import {
   formatExperience,
   formatPlace,
   formatSalary,
+  initialOf,
   plural,
 } from './format';
 
@@ -28,6 +29,17 @@ describe('formatSalary', () => {
     [pay(70_000, 95_000, 'USD'), '$70K–$95K / year'],
     [pay(60, 120, 'USD', 'hour'), '$60–$120 / hour'],
   ])('writes %s', (actual, expected) => expect(actual).toBe(expected));
+});
+
+it('takes the initial of a name', () => {
+  expect(['Acme', '3M', '(ex)Tern', 'Émile & Co', 'éclair', '***'].map(initialOf)).toEqual([
+    'A',
+    '3',
+    'E',
+    'E',
+    'E',
+    '#',
+  ]);
 });
 
 it('describes experience, or says nothing when it is not stated', () => {

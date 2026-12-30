@@ -149,6 +149,15 @@
     font-weight: 560;
   }
 
+  /* A small pane in the colour of the field. */
+  .dropdown option[data-hue]::before {
+    border-radius: 3px;
+    background: var(--glow);
+    width: 0.7rem;
+    height: 0.8rem;
+    content: '';
+  }
+
   /* How many jobs there are, at the far end of the row. */
   .dropdown option[data-count]::after {
     margin-left: auto;

@@ -1,0 +1,96 @@
+/*
+ * One colour for each field of work, so that a list can be read at a glance and
+ * a field looks the same in the dropdown, in lists and on its jobs' own pages.
+ *
+ * Only the hue differs. Lightness is shared, so every one of them is as easy to
+ * read as the next, in both themes. Colour never says anything that words do not.
+ */
+[data-hue] {
+  --hue: 82;
+  --vivid: 1;
+  /* Behind text, for text on it, and for small marks. */
+  --tint: light-dark(
+    oklch(0.935 calc(0.055 * var(--vivid)) var(--hue)),
+    oklch(0.375 calc(0.09 * var(--vivid)) var(--hue))
+  );
+  --tone: light-dark(
+    oklch(0.44 calc(0.125 * var(--vivid)) var(--hue)),
+    oklch(0.9 calc(0.09 * var(--vivid)) var(--hue))
+  );
+  --glow: light-dark(
+    oklch(0.68 calc(0.17 * var(--vivid)) var(--hue)),
+    oklch(0.76 calc(0.15 * var(--vivid)) var(--hue))
+  );
+}
+
+[data-hue='engineering'] {
+  --hue: 255;
+}
+[data-hue='data'] {
+  --hue: 295;
+}
+[data-hue='product'] {
+  --hue: 82;
+}
+[data-hue='design'] {
+  --hue: 350;
+}
+[data-hue='marketing'] {
+  --hue: 25;
+}
+[data-hue='sales'] {
+  --hue: 150;
+}
+[data-hue='support'] {
+  --hue: 190;
+}
+[data-hue='finance'] {
+  --hue: 128;
+}
+[data-hue='people'] {
+  --hue: 322;
+}
+[data-hue='operations'] {
+  --hue: 52;
+}
+[data-hue='legal'] {
+  --hue: 225;
+}
+[data-hue='other'] {
+  --vivid: 0.12;
+}
+
+[data-hue='remote'] {
+  --hue: 175;
+}
+[data-hue='hybrid'] {
+  --hue: 285;
+}
+[data-hue='onsite'] {
+  --hue: 60;
+}
+[data-hue='pay'] {
+  --hue: 150;
+}
+
+/* A pane of coloured glass with an initial on it. */
+.tile {
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--tint);
+  width: 2.35rem;
+  height: 2.65rem;
+  color: var(--tone);
+  font-weight: 620;
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.chip {
+  display: inline-block;
+  border-radius: 0.4rem;
+  background: var(--tint);
+  padding: 0.05rem 0.5rem;
+  color: var(--tone);
+}

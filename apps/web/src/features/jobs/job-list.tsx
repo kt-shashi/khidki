@@ -1,6 +1,7 @@
 import type { JobCard } from '@khidki/core/browser';
 import { SaveJob } from '@/features/saved/save-job';
 import {
+  CATEGORY_LABELS,
   MODE_LABELS,
   dayGroup,
   formatAge,
@@ -8,19 +9,28 @@ import {
   formatExperience,
   formatPlace,
   formatSalary,
+  initialOf,
   isNew,
 } from '@/lib/format';
 import { to } from '@/lib/links';
 import { jobPath } from './job-path';
 
+interface Fact {
+  text: string;
+  /** Its colour, by a name from hues.css. */
+  hue?: string;
+}
+
 /** Two short facts about a job. The cell stays when both are missing, to keep the columns in line. */
-function Facts({ facts }: { facts: (string | null)[] }) {
+function Facts({ facts }: { facts: (Fact | null)[] }) {
   return (
     <div class="job-facts">
       {facts
         .filter((fact) => fact !== null)
-        .map((fact) => (
-          <div key={fact}>{fact}</div>
+        .map(({ text, hue }) => (
+          <div key={text} data-hue={hue}>
+            {text}
+          </div>
         ))}
     </div>
   );
@@ -30,16 +40,30 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
   const path = jobPath(job);
   const place = formatPlace(job);
   const found = job.dateIsStated ? 'Posted' : 'Found';
+  const experience = formatExperience(job);
   return (
     <li class="job">
+      <span class="tile" data-hue={job.category} aria-hidden="true">
+        {initialOf(job.company.name)}
+      </span>
       <div>
         <h3>
           <a href={to(path)}>{job.title}</a>
         </h3>
-        {showCompany && <p class="job-company">{job.company.name}</p>}
+        <p class="job-company">{showCompany ? job.company.name : CATEGORY_LABELS[job.category]}</p>
       </div>
-      <Facts facts={[place, job.workMode === 'onsite' ? null : MODE_LABELS[job.workMode]]} />
-      <Facts facts={[formatExperience(job), job.salary && formatSalary(job.salary)]} />
+      <Facts
+        facts={[
+          { text: place },
+          job.workMode === 'onsite' ? null : { text: MODE_LABELS[job.workMode], hue: job.workMode },
+        ]}
+      />
+      <Facts
+        facts={[
+          experience === null ? null : { text: experience },
+          job.salary && { text: formatSalary(job.salary), hue: 'pay' },
+        ]}
+      />
       <time
         class="job-age"
         datetime={new Date(job.listedAt).toISOString()}
@@ -57,6 +81,7 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
 interface JobListProps {
   jobs: readonly JobCard[];
   now: Date;
+  /** Off on a company's own page, where rows name the field of work instead. */
   showCompany?: boolean;
 }
 

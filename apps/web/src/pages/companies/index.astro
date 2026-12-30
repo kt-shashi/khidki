@@ -2,21 +2,17 @@
 import { companies, type Company } from '@/build/catalogue';
 import PageIntro from '@/components/page-intro.astro';
 import Page from '@/layouts/page.astro';
-import { formatCount, plural } from '@/lib/format';
+import { formatCount, initialOf, plural } from '@/lib/format';
 import { to } from '@/lib/links';
 
 /** The letter a name is filed under. Digits and symbols share one group. */
-function initial({ name }: Company): string {
-  const letter =
-    name
-      .normalize('NFKD')
-      .replace(/[^\p{L}\p{N}]/gu, '')[0]
-      ?.toUpperCase() ?? '#';
+function letterOf({ name }: Company): string {
+  const letter = initialOf(name);
   return /[A-Z]/.test(letter) ? letter : '#';
 }
 const letterId = (letter: string) => (letter === '#' ? 'letter-other' : `letter-${letter}`);
 
-const groups = [...Map.groupBy(companies, initial)].sort(([a], [b]) => a.localeCompare(b));
+const groups = [...Map.groupBy(companies, letterOf)].sort(([a], [b]) => a.localeCompare(b));
 ---
 
 <Page title="Companies" description="Every employer with an open job on Khidki, from A to Z.">
@@ -37,7 +33,9 @@ const groups = [...Map.groupBy(companies, initial)].sort(([a], [b]) => a.localeC
         aria-label={letter}
         class="grid scroll-mt-6 gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-[3rem_1fr]"
       >
-        <h2 class="text-xl leading-tight text-faint">{letter}</h2>
+        <h2 class="tile" data-hue>
+          {letter}
+        </h2>
         <ul class="names">
           {listed.map(({ name, slug, jobs }) => (
             <li>
@@ -52,6 +50,20 @@ const groups = [...Map.groupBy(companies, initial)].sort(([a], [b]) => a.localeC
 </Page>
 
 <style>
+  /* Letters take turns with the colours, so that neighbours are easy to tell apart. */
+  section:nth-child(5n + 2) .tile {
+    --hue: 25;
+  }
+  section:nth-child(5n + 3) .tile {
+    --hue: 350;
+  }
+  section:nth-child(5n + 4) .tile {
+    --hue: 255;
+  }
+  section:nth-child(5n + 5) .tile {
+    --hue: 175;
+  }
+
   /* Over a thousand names are on this page, so their looks are kept out of the markup. */
   .names {
     column-gap: 2rem;
