@@ -11,12 +11,15 @@ function findRoot(from: string): string {
   return parent === from ? process.cwd() : findRoot(parent);
 }
 
+/** The time every page of this build agrees on. Scripts bring ages up to date in the browser. */
+export const builtAt = new Date();
+
 const root = findRoot(process.cwd());
 const path = process.env['DATABASE_PATH'];
 const db = openReadOnly(path ? resolve(root, path) : join(root, 'data', 'khidki.db'));
-const catalogue = new Catalogue(db);
+const catalogue = new Catalogue(db, builtAt);
 
-/** Every open job, in the order lists show them. Read once, when the build starts. */
+/** Every listed job, in the order lists show them. Read once, when the build starts. */
 export const jobs: readonly ListedJob[] = catalogue.jobs();
 export const index = new JobIndex(jobs);
 export const sources = new Map(catalogue.sources().map((source) => [source.source, source]));
@@ -28,9 +31,6 @@ export const checkedAt = [...sources.values()].reduce<string | null>(
     lastSuccessAt && (!latest || lastSuccessAt > latest) ? lastSuccessAt : latest,
   null,
 );
-
-/** The time every page of this build agrees on. Scripts bring ages up to date in the browser. */
-export const builtAt = new Date();
 
 export interface Company {
   name: string;

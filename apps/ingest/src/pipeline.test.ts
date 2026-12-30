@@ -56,7 +56,7 @@ function setUp() {
       now: () => now,
     });
   const titles = () =>
-    new Catalogue(db)
+    new Catalogue(db, NOW)
       .jobs()
       .map((job) => job.title)
       .sort();
@@ -85,7 +85,7 @@ describe('ingest', () => {
     });
     expect(outcomes.map(({ error }) => error).sort()).toEqual(['HTTP 503', null].sort());
     expect(titles()).toEqual(['Engineer 1', 'Engineer 2', 'Engineer 3']);
-    expect(describeRun(outcomes, new Catalogue(db).totals(), 3)).toContain(
+    expect(describeRun(outcomes, new Catalogue(db, NOW).totals(), 3)).toContain(
       '1 × HTTP 503 (e.g. greenhouse/acme)',
     );
   });
@@ -97,7 +97,7 @@ describe('ingest', () => {
     const [outcome] = await run([acme], { 'greenhouse/acme': new NotModifiedError('same') }, {}, tomorrow);
     expect(outcome).toMatchObject({ unchanged: true, error: null });
     expect(titles()).toEqual(['Engineer 1']);
-    expect(new Catalogue(db).jobs()[0]?.lastSeenAt).toBe(tomorrow.toISOString());
+    expect(new Catalogue(db, NOW).jobs()[0]?.lastSeenAt).toBe(tomorrow.toISOString());
   });
 
   it('applies a removal request without reading any feed', async () => {

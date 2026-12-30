@@ -34,11 +34,11 @@ export function LostPage() {
     <>
       <div class="mt-10 mb-12 max-w-2xl sm:mt-16">
         <h1 class="text-[clamp(2.2rem,6vw,3.4rem)] leading-[1.02] font-[560] tracking-[-0.03em]">
-          {wasJob ? 'This job has closed.' : 'This window faces a wall.'}
+          {wasJob ? 'This job is no longer listed.' : 'This window faces a wall.'}
         </h1>
         <p class="mt-5 text-[1.13rem] leading-relaxed text-soft">
           {wasJob
-            ? 'The employer took it down, or it was removed on request. '
+            ? 'The employer took it down, it grew too old to show, or it was removed on request. '
             : 'Nothing lives at this address. '}
           <a href={to('/')} class="text-ink underline decoration-1 underline-offset-4">
             See what is open now
