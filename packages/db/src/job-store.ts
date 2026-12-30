@@ -1,4 +1,4 @@
-import { companyKey, findCity, findSource, marketName, marketOf, slugify, type Job } from '@khidki/core';
+import { companyKey, findCity, findSource, marketOf, slugify, type Job } from '@khidki/core';
 import { transaction, type Database } from './connection.ts';
 
 export interface BoardRead {
@@ -188,19 +188,11 @@ export class JobStore {
 
   /** Flush the write-ahead log, so the database is one self-contained file. */
   compact(): void {
-    this.#db.exec("INSERT INTO jobs_text (jobs_text) VALUES ('optimize')");
     this.#db.exec('PRAGMA optimize; PRAGMA wal_checkpoint(TRUNCATE);');
   }
 
   #deleteWhere(condition: string, ...values: string[]): number {
-    const rows = this.#db.prepare(`SELECT row FROM jobs WHERE ${condition}`).all(...values);
-    const deleteText = this.#db.prepare('DELETE FROM jobs_text WHERE rowid = ?');
-    const deleteJob = this.#db.prepare('DELETE FROM jobs WHERE row = ?');
-    for (const { row } of rows as { row: number }[]) {
-      deleteText.run(row);
-      deleteJob.run(row);
-    }
-    return rows.length;
+    return Number(this.#db.prepare(`DELETE FROM jobs WHERE ${condition}`).run(...values).changes);
   }
 
   #companyRow(name: string): number {
@@ -279,11 +271,6 @@ export class JobStore {
       const city = findCity(slug);
       addCity.run(row, slug, city ? marketOf(city) : slug);
     }
-
-    this.#db.prepare('DELETE FROM jobs_text WHERE rowid = ?').run(row);
-    this.#db
-      .prepare('INSERT INTO jobs_text (rowid, title, company, skills, places) VALUES (?, ?, ?, ?, ?)')
-      .run(row, job.title, job.company, job.skills.join(' | '), placeWords(job));
     return !known;
   }
 
@@ -322,16 +309,4 @@ export class JobStore {
         }).changes,
     );
   }
-}
-
-/** Everything people type for a place: old names, states and the wider region. */
-function placeWords(job: Job): string {
-  const words = job.cities.flatMap((slug) => {
-    const city = findCity(slug);
-    return city ? [city.name, ...(city.aliases ?? []), city.state, marketName(marketOf(city))] : [];
-  });
-  if (job.workMode === 'remote') words.push('remote', 'work from home', 'wfh');
-  if (job.workMode === 'hybrid') words.push('hybrid');
-  if (job.scope === 'remote-worldwide') words.push('worldwide');
-  return [...new Set(words)].join(' | ');
 }

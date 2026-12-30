@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { findSource } from '@khidki/core';
-import { Directory, JobStore, openDatabase } from '@khidki/db';
+import { Catalogue, JobStore, openDatabase } from '@khidki/db';
 import { CONNECTORS, HttpClient, type Board } from '@khidki/sources';
 import { loadConfig, type Config } from './config.ts';
 import { ingest } from './pipeline.ts';
@@ -69,7 +69,7 @@ async function runOnce(config: Config, { source, board, fresh }: RunOptions): Pr
       },
     });
     console.log(
-      `\n${describeRun(outcomes, new Directory(db).stats(), (performance.now() - started) / 1000)}`,
+      `\n${describeRun(outcomes, new Catalogue(db).totals(), (performance.now() - started) / 1000)}`,
     );
     return outcomes.some((outcome) => outcome.error === null);
   } finally {
