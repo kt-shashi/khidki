@@ -4,13 +4,16 @@ Thank you for helping. The most useful things right now are **adding employers**
 
 ## Setting up
 
-You need [Node.js](https://nodejs.org) 22.18 or newer. Nothing else.
+You need [Node.js](https://nodejs.org) 22.23.4 or newer. Nothing else.
 
 ```bash
 npm install
 npm run ingest -- --source kula   # a small source, about 20 seconds
 npm run dev                       # http://localhost:3000
 ```
+
+Without a connection, `npm run sample` fills the empty database with invented jobs instead. The site reads the database when it
+starts, so start it again after reading more jobs.
 
 ## Common changes
 
@@ -27,7 +30,8 @@ When you fix something that was read wrongly, add the real wording to the test b
 ## Before you open a pull request
 
 ```bash
-npm run check   # formatting, lint, types and tests
+npm run check                      # formatting, lint, types and tests
+npm run build && npm run verify    # after a change to the site: builds it and follows every link
 ```
 
 ## Branches and commits
