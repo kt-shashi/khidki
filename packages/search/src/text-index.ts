@@ -1,0 +1,197 @@
+import { findCity, marketName, marketOf, type JobCard } from '@khidki/core/browser';
+import { Lexicon, includes, wordsOf } from './lexicon.ts';
+import { expandQuery } from './synonyms.ts';
+
+/** How much a match counts, by where it is found. */
+const WEIGHT = { title: 10, company: 6, skill: 3, place: 1 } as const;
+
+/** Words that say nothing about which job someone wants. */
+const FILLER = new Set([
+  'job',
+  'jobs',
+  'vacancy',
+  'vacancies',
+  'opening',
+  'openings',
+  'in',
+  'at',
+  'for',
+  'the',
+  'a',
+  'and',
+  'or',
+  'of',
+  'near',
+  'me',
+  'india',
+]);
+
+/** Texts that many jobs share, such as a company's name, so that each is compared only once per search. */
+class SharedTexts {
+  readonly #lexicon: Lexicon;
+  readonly #places = new Map<string, number>();
+  readonly texts: number[][] = [];
+
+  constructor(lexicon: Lexicon) {
+    this.#lexicon = lexicon;
+  }
+
+  /** Where the text is kept. `wording` is asked for only the first time. */
+  add(key: string, wording: () => string[]): number {
+    let place = this.#places.get(key);
+    if (place === undefined) {
+      place = this.texts.length;
+      this.#places.set(key, place);
+      this.texts.push(this.#lexicon.learn(...wording().map(wordsOf)));
+    }
+    return place;
+  }
+
+  /** Which of the texts have a phrase. */
+  having(phrase: readonly number[]): boolean[] {
+    return this.texts.map((text) => includes(text, phrase));
+  }
+}
+
+interface Entry {
+  title: number[];
+  /** The title's words as they are written, to tell "Accounting" from "Account". */
+  written: string[];
+  company: number;
+  skills: number[];
+  places: number[];
+}
+
+/** Finds jobs by words, and says how well each one fits. */
+export class TextIndex {
+  readonly #lexicon = new Lexicon();
+  readonly #companies = new SharedTexts(this.#lexicon);
+  readonly #skills = new SharedTexts(this.#lexicon);
+  readonly #places = new SharedTexts(this.#lexicon);
+  readonly #entries: Entry[];
+  /** Which titles have a word, by the word's number. */
+  readonly #titlesWith: number[][] = [];
+
+  constructor(jobs: readonly JobCard[]) {
+    this.#entries = jobs.map((job) => this.#read(job));
+    this.#entries.forEach(({ title }, row) => {
+      for (const word of new Set(title)) (this.#titlesWith[word] ??= []).push(row);
+    });
+  }
+
+  /** From 0 to 1, how far each title is made of the same words as the title of one job. */
+  titlesLike(row: number): Float32Array {
+    const alike = new Float32Array(this.#entries.length);
+    const words = new Set(this.#entries[row]?.title);
+    for (const word of words) {
+      for (const other of this.#titlesWith[word] ?? []) {
+        // A shared word counts over the length of both titles, so a long one gains nothing by being long.
+        const length = words.size + (this.#entries[other]?.title.length ?? 0);
+        alike[other] = (alike[other] ?? 0) + 2 / length;
+      }
+    }
+    return alike;
+  }
+
+  /**
+   * A score for every job that has all the words, by its place in the list.
+   * Any spelling of a word will do. Null when there is nothing to look for.
+   */
+  match(query: string): Map<number, number> | null {
+    const terms = expandQuery(query).filter(([word]) => !FILLER.has(word ?? ''));
+    if (terms.length === 0) return null;
+
+    let scores: Map<number, number> | null = null;
+    for (const spellings of terms) {
+      const found = this.#score(spellings);
+      if (scores) {
+        for (const [row, score] of found) {
+          const before = scores.get(row);
+          if (before === undefined) found.delete(row);
+          else found.set(row, before + score);
+        }
+      }
+      scores = found;
+    }
+
+    const typed = wordsOf(query).filter((word) => !FILLER.has(word));
+    for (const [row, score] of scores ?? []) {
+      scores?.set(row, score * (1 + likeness(typed, this.#entries[row]?.written ?? [])));
+    }
+    return scores;
+  }
+
+  /** Jobs that have at least one of the spellings. All spellings count alike, however rare each is. */
+  #score(spellings: readonly string[]): Map<number, number> {
+    const found = new Map<number, number>();
+    for (const spelling of spellings) {
+      const phrase = this.#lexicon.find(spelling);
+      if (!phrase) continue;
+      for (const [row, weight] of this.#weigh(phrase)) found.set(row, Math.max(weight, found.get(row) ?? 0));
+    }
+    // A word that nearly every job has says little, so it counts for little.
+    const rarity = Math.log(1 + this.#entries.length / Math.max(1, found.size));
+    for (const [row, weight] of found) found.set(row, weight * rarity);
+    return found;
+  }
+
+  /** How much a phrase says about each job that has it. */
+  #weigh(phrase: readonly number[]): Map<number, number> {
+    const companies = this.#companies.having(phrase);
+    const skills = this.#skills.having(phrase);
+    const places = this.#places.having(phrase);
+
+    const found = new Map<number, number>();
+    this.#entries.forEach((entry, row) => {
+      const weight =
+        (includes(entry.title, phrase) ? WEIGHT.title : 0) +
+        (companies[entry.company] ? WEIGHT.company : 0) +
+        (entry.skills.some((skill) => skills[skill]) ? WEIGHT.skill : 0) +
+        (entry.places.some((place) => places[place]) ? WEIGHT.place : 0);
+      if (weight > 0) found.set(row, weight);
+    });
+    return found;
+  }
+
+  #read(job: JobCard): Entry {
+    const written = wordsOf(job.title);
+    const title = this.#lexicon.learn(written);
+    const company = this.#companies.add(job.company.slug, () => [job.company.name]);
+    const skills = job.skills.map((skill) => this.#skills.add(skill, () => [skill]));
+    const places = [
+      ...job.cities.map((slug) => this.#places.add(slug, () => cityWords(slug))),
+      this.#places.add(`${job.workMode} ${job.scope}`, () => modeWords(job)),
+    ];
+    return { title, written, company, skills, places };
+  }
+}
+
+/**
+ * From 0 to 1, how closely a title follows what was typed: half for the same
+ * words, half for the same words side by side. "Data Analyst" beats "Data
+ * Migration Analyst" for someone who typed "data analyst".
+ */
+function likeness(typed: readonly string[], title: readonly string[]): number {
+  const words = typed.filter((word) => title.includes(word)).length / Math.max(1, typed.length);
+  if (typed.length < 2) return words;
+  const pairs = typed.slice(1).filter((word, before) => {
+    const at = title.indexOf(word);
+    return at > 0 && title[at - 1] === typed[before];
+  });
+  return (words + pairs.length / (typed.length - 1)) / 2;
+}
+
+/** Everything people type for a city: old names, its state and the wider region. */
+function cityWords(slug: string): string[] {
+  const city = findCity(slug);
+  if (!city) return [slug];
+  return [...new Set([city.name, ...(city.aliases ?? []), city.state, marketName(marketOf(city))])];
+}
+
+function modeWords({ workMode, scope }: JobCard): string[] {
+  return [
+    ...(workMode === 'remote' ? ['remote', 'work from home', 'wfh'] : []),
+    ...(workMode === 'hybrid' ? ['hybrid'] : []),
+    ...(scope === 'remote-worldwide' ? ['worldwide'] : []),
+  ];
+}
