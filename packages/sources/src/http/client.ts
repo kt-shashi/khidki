@@ -32,6 +32,11 @@ export interface HttpClientOptions {
   minIntervalMs?: number;
   /** Longer waits for particular sites, by host name or parent domain. */
   intervals?: Record<string, number>;
+  /**
+   * Parameters that sites ask for as a key, by host name. They are added as a
+   * request leaves, so no error, log or connector ever holds them.
+   */
+  keys?: Record<string, Record<string, string>>;
   timeoutMs?: number;
   retries?: number;
   fetch?: typeof fetch;
@@ -67,6 +72,9 @@ function retryAfterMs(header: string | null): number | null {
  * It reads robots.txt before anything else and obeys it, spaces out requests to
  * each site, and backs off when a site says it is busy. It never logs in, never
  * hides who it is, and has no way to get around a refusal.
+ *
+ * An API that gave us a key is the one exception to robots.txt. That file is for
+ * crawlers nobody invited, and the key is an invitation with terms of its own.
  */
 export class HttpClient {
   readonly #options: Required<Omit<HttpClientOptions, 'intervals'>> & { intervals: Record<string, number> };
@@ -80,6 +88,7 @@ export class HttpClient {
     this.#options = {
       minIntervalMs: 500,
       intervals: {},
+      keys: {},
       timeoutMs: 30_000,
       retries: 2,
       fetch: globalThis.fetch,
@@ -100,11 +109,22 @@ export class HttpClient {
   /** Read an address. With the `etag` of an earlier answer, an unchanged page costs almost nothing. */
   async get(url: string, { etag = null }: { etag?: string | null | undefined } = {}): Promise<Answer> {
     const { origin, pathname, search } = new URL(url);
-    const rules = await this.#rulesFor(origin);
+    const rules = this.#keyFor(url) ? ALLOW_ALL : await this.#rulesFor(origin);
     if (!rules.allows(pathname + search)) {
       throw new DisallowedError(`robots.txt on ${new URL(url).host} does not allow ${pathname}`);
     }
     return this.#request(url, rules.crawlDelay, etag);
+  }
+
+  #keyFor(url: string): Record<string, string> | undefined {
+    const { host, protocol } = new URL(url);
+    return protocol === 'https:' ? this.#options.keys[host] : undefined;
+  }
+
+  #withKey(url: string): string {
+    const signed = new URL(url);
+    for (const [name, value] of Object.entries(this.#keyFor(url) ?? {})) signed.searchParams.set(name, value);
+    return signed.href;
   }
 
   #rulesFor(origin: string): Promise<RobotsRules> {
@@ -132,7 +152,7 @@ export class HttpClient {
       await this.#waitForTurn(url, crawlDelay);
       let backOff: number | null = null;
       try {
-        const response = await fetch(url, {
+        const response = await fetch(this.#withKey(url), {
           headers: {
             'user-agent': userAgent,
             accept: 'application/json, text/xml, text/plain;q=0.9, */*;q=0.5',

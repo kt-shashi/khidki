@@ -44,6 +44,30 @@ describe('HttpClient', () => {
     expect(seen).toEqual(['https://a.test/robots.txt']);
   });
 
+  it('adds a key as the request leaves, and never lets it into an error', async () => {
+    const key = { 'api.test': { app_key: 'hush' } };
+    const { client, seen } = setUp(
+      { 'https://api.test/jobs?page=1&app_key=hush': [[200, '{}']] },
+      { keys: key },
+    );
+    await client.getJson('https://api.test/jobs?page=1');
+    const error = await client.getText('https://api.test/gone').catch((reason: unknown) => String(reason));
+    expect(error).toContain('https://api.test/gone');
+    expect(error).not.toContain('hush');
+
+    // The key is the invitation, so robots.txt is not asked. Other sites are, and never see the key.
+    await client.getText('https://other.test/jobs').catch(() => null);
+    await client.getText('http://api.test/jobs').catch(() => null);
+    expect(seen).toEqual([
+      'https://api.test/jobs?page=1&app_key=hush',
+      'https://api.test/gone?app_key=hush',
+      'https://other.test/robots.txt',
+      'https://other.test/jobs',
+      'http://api.test/robots.txt',
+      'http://api.test/jobs',
+    ]);
+  });
+
   it('stays away when robots.txt cannot be read because the site is failing', async () => {
     const { client } = setUp({ 'https://a.test/robots.txt': [[503]], 'https://a.test/jobs': [[200, '']] });
     await expect(client.getText('https://a.test/jobs')).rejects.toThrow(DisallowedError);
