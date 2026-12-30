@@ -1,0 +1,69 @@
+---
+import '@/styles/global.css';
+import anek from '@/assets/fonts/anek-latin.woff2?url';
+import firstPaint from '@/browser/first-paint.js?raw';
+import { site } from '@/build/site';
+import { squeeze } from '@/build/squeeze';
+import SiteFooter from '@/components/site-footer.astro';
+import SiteHeader from '@/components/site-header.astro';
+import { to } from '@/lib/links';
+
+interface Props {
+  /** Left out on the home page, which carries the site's own title. */
+  title?: string;
+  description?: string;
+  /** Whether search engines may list this page. */
+  listed?: boolean;
+}
+
+const { title, description = site.description, listed = true } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: India's openings, in one window`;
+const address = new URL(Astro.url.pathname, Astro.site).href;
+const picture = new URL(to('/share.png'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={squeeze(firstPaint)} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {listed ? <link rel="canonical" href={address} /> : <meta name="robots" content="noindex, follow" />}
+    <meta name="application-name" content={site.name} />
+    {/* Employers see that a visitor came from this site, but not what was searched. */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="format-detection" content="telephone=no, email=no, address=no" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121216" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title ?? fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:alt" content="Khidki. India’s openings, in one window." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={to('/apple-touch-icon.png')} />
+    <link rel="preload" href={anek} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="relative flex min-h-dvh flex-col font-sans">
+    <a
+      href="#content"
+      class="sr-only z-10 rounded-md bg-ink px-4 py-2 text-wall focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    <SiteHeader />
+    <main id="content" class="mx-auto w-full max-w-5xl grow px-5 sm:px-6">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '@/browser/page';
+    </script>
+  </body>
+</html>

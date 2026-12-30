@@ -1,0 +1,11 @@
+---
+import WindowLight from '@/components/window-light.astro';
+import { LostPage } from '@/features/jobs/lost-page';
+import Page from '@/layouts/page.astro';
+---
+
+{/* GitHub Pages shows this at any address it does not know. */}
+<Page title="Not found" listed={false}>
+  <WindowLight faint />
+  <LostPage client:load />
+</Page>

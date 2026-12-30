@@ -1,33 +1,40 @@
-import { z } from 'zod';
-
 /**
  * Saved jobs live in the visitor's browser and are never sent anywhere.
  * Enough is kept to show the list even after a job has closed.
  */
-const savedJobSchema = z.object({
-  id: z.string(),
-  href: z.string().startsWith('/jobs/'),
-  title: z.string(),
-  company: z.string(),
-  place: z.string(),
-  savedAt: z.string(),
-  appliedAt: z.string().nullable(),
-});
+export interface SavedJob {
+  id: string;
+  /** The job's address inside the site. */
+  path: string;
+  title: string;
+  company: string;
+  place: string;
+  savedAt: string;
+  appliedAt: string | null;
+}
 
-export type SavedJob = z.infer<typeof savedJobSchema>;
 export type JobToSave = Omit<SavedJob, 'savedAt' | 'appliedAt'>;
 
 export const STORAGE_KEY = 'khidki.saved';
+
+/** Storage can hold anything, so each entry is checked before it becomes a link on a page. */
+function isSavedJob(value: unknown): value is SavedJob {
+  if (typeof value !== 'object' || value === null) return false;
+  const job = value as Record<string, unknown>;
+  const texts = ['id', 'path', 'title', 'company', 'place', 'savedAt'];
+  return (
+    texts.every((key) => typeof job[key] === 'string') &&
+    /^\/jobs\/[a-z0-9-]+\/$/.test(String(job['path'])) &&
+    (job['appliedAt'] === null || typeof job['appliedAt'] === 'string')
+  );
+}
 
 /** Read stored text, skipping anything that is not a saved job. */
 export function parseSaved(text: string | null): SavedJob[] {
   if (!text) return [];
   try {
-    const list = z.array(z.unknown()).parse(JSON.parse(text));
-    return list.flatMap((item) => {
-      const job = savedJobSchema.safeParse(item);
-      return job.success ? [job.data] : [];
-    });
+    const list: unknown = JSON.parse(text);
+    return Array.isArray(list) ? list.filter(isSavedJob) : [];
   } catch {
     return [];
   }

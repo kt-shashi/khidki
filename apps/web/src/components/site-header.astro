@@ -1,0 +1,35 @@
+---
+import { to } from '@/lib/links';
+import { MoonIcon, SunIcon } from './icons';
+import Logo from './logo.astro';
+
+const LINK = 'text-soft transition-colors hover:text-ink';
+---
+
+<header class="mx-auto flex w-full max-w-5xl items-center gap-5 px-5 py-6 text-[0.94rem] sm:gap-7 sm:px-6">
+  <a href={to('/')} class="mr-auto flex items-center gap-2.5" aria-label="Khidki, home">
+    <Logo class="size-6" />
+    <span class="text-[1.3rem] leading-none font-[620] tracking-[-0.02em]">khidki</span>
+  </a>
+  <nav aria-label="Main" class="flex items-center gap-5 sm:gap-7">
+    <a href={to('/companies/')} class={LINK}>
+      Companies
+    </a>
+    <a href={to('/saved/')} class:list={[LINK, 'flex gap-1.5']}>
+      Saved<saved-count class="text-ink tabular-nums"></saved-count>
+    </a>
+    <a href={to('/about/')} class:list={[LINK, 'max-sm:hidden']}>
+      About
+    </a>
+  </nav>
+  {/* Both icons are here and the stylesheet shows one, so the page need not know the theme. */}
+  <button
+    type="button"
+    data-theme-switch
+    aria-label="Switch between light and dark"
+    class="-m-2 p-2 text-soft transition-colors hover:text-ink"
+  >
+    <MoonIcon class="theme-light size-[1.15rem]" />
+    <SunIcon class="theme-dark size-[1.15rem]" />
+  </button>
+</header>

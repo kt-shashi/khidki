@@ -1,0 +1,49 @@
+---
+import type { ListedJob } from '@khidki/core/browser';
+import { builtAt, companies, type Company } from '@/build/catalogue';
+import PageIntro from '@/components/page-intro.astro';
+import { Pagination } from '@/components/pagination';
+import { JobList } from '@/features/jobs/job-list';
+import Page from '@/layouts/page.astro';
+import { plural } from '@/lib/format';
+import { to } from '@/lib/links';
+import { JOBS_PER_PAGE, paginate } from '@/lib/pages';
+
+/** `/companies/acme/`, and `/companies/acme/2/` for those with many jobs. */
+export function getStaticPaths() {
+  return companies.flatMap((company) =>
+    paginate(company.jobs, JOBS_PER_PAGE).map((shown, before, { length }) => ({
+      params: { slug: company.slug, page: before === 0 ? undefined : String(before + 1) },
+      props: { company, shown, page: before + 1, pages: length },
+    })),
+  );
+}
+
+interface Props {
+  company: Company;
+  shown: ListedJob[];
+  page: number;
+  pages: number;
+}
+
+const { company, shown, page, pages } = Astro.props;
+const { name, slug, jobs } = company;
+const title = `Jobs at ${name}`;
+---
+
+<Page
+  title={page > 1 ? `${title}, page ${page}` : title}
+  description={`${plural(jobs.length, 'open job')} at ${name}, in India or remote and open to India.`}
+  listed={page === 1}
+>
+  <PageIntro title={name}>
+    <p>{plural(jobs.length, 'open job')} in India, or remote and open to India.</p>
+  </PageIntro>
+  <h2 class="sr-only">Open jobs</h2>
+  <JobList jobs={shown} now={builtAt} showCompany={false} />
+  <Pagination
+    page={page}
+    pages={pages}
+    addressOf={(number) => to(number > 1 ? `/companies/${slug}/${number}/` : `/companies/${slug}/`)}
+  />
+</Page>

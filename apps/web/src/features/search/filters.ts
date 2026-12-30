@@ -1,7 +1,7 @@
-import { CATEGORIES, LEVELS, WORK_MODES, citiesInMarket } from '@khidki/core';
-import type { JobFilters } from '@khidki/db';
+import { CATEGORIES, LEVELS, WORK_MODES, citiesInMarket } from '@khidki/core/browser';
+import type { JobFilters } from '@khidki/search';
 
-/** The names used in addresses, such as `/?q=react&place=pune&level=fresher`. */
+/** The names used in addresses, such as `/search/?q=react&place=pune&level=fresher`. */
 export const PARAMS = {
   query: 'q',
   market: 'place',
@@ -12,11 +12,8 @@ export const PARAMS = {
 } as const satisfies Partial<Record<keyof JobFilters, string>>;
 
 export const PAGE_SIZE = 25;
-const LAST_PAGE = 400;
 const LONGEST_QUERY = 120;
 export const WITHIN_DAYS = [1, 3, 7, 30] as const;
-
-type SearchParams = Record<string, string | string[] | undefined>;
 
 export interface SearchState {
   filters: JobFilters;
@@ -26,12 +23,9 @@ export interface SearchState {
 const oneOf = <T extends string>(allowed: readonly T[], value: string | undefined): T | undefined =>
   allowed.find((option) => option === value);
 
-/** Read filters from an address. Anything unknown is ignored, never passed on. */
-export function parseSearch(params: SearchParams): SearchState {
-  const read = (name: string) => {
-    const value = params[name];
-    return (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
-  };
+/** Read a search from an address. Anything unknown is ignored, never passed on. */
+export function parseSearch(params: URLSearchParams): SearchState {
+  const read = (name: string) => params.get(name)?.trim() || undefined;
   const market = read(PARAMS.market);
   const within = Number(read(PARAMS.postedWithinDays));
   const page = Number(read('page'));
@@ -44,11 +38,11 @@ export function parseSearch(params: SearchParams): SearchState {
     level: oneOf(LEVELS, read(PARAMS.level)),
     postedWithinDays: WITHIN_DAYS.find((days) => days === within),
   };
-  return { filters, page: Number.isInteger(page) && page > 1 ? Math.min(page, LAST_PAGE) : 1 };
+  return { filters, page: Number.isInteger(page) && page > 1 ? page : 1 };
 }
 
-/** The address of a search, without empty parameters. */
-export function searchHref(filters: JobFilters, page = 1): `/?${string}` | '/' {
+/** The address of a search, without empty parts. */
+export function searchPath(filters: JobFilters, page = 1): `/search/${string}` {
   const params = new URLSearchParams();
   for (const [key, name] of Object.entries(PARAMS)) {
     const value = filters[key as keyof typeof PARAMS];
@@ -56,7 +50,7 @@ export function searchHref(filters: JobFilters, page = 1): `/?${string}` | '/' {
   }
   if (page > 1) params.set('page', String(page));
   const query = params.toString();
-  return query ? `/?${query}` : '/';
+  return query ? `/search/?${query}` : '/search/';
 }
 
 export const isFiltered = (filters: JobFilters) =>

@@ -1,4 +1,11 @@
-import type { Category, Level, Salary, Scope, WorkMode } from '@khidki/core';
+import {
+  findCity,
+  type Category,
+  type Level,
+  type Salary,
+  type Scope,
+  type WorkMode,
+} from '@khidki/core/browser';
 
 const LAKH = 100_000;
 const CRORE = 10_000_000;
@@ -64,12 +71,14 @@ export function formatExperience(job: {
 
 const SHOWN_CITIES = 2;
 
+/** Where a job is done. `cities` holds slugs from the gazetteer. */
 export function formatPlace(job: { cities: string[]; scope: Scope }): string {
   if (job.scope === 'remote-worldwide') return 'Anywhere';
   if (job.scope === 'remote-apac') return 'Asia-Pacific';
   if (job.cities.length === 0) return 'India';
+  const names = job.cities.slice(0, SHOWN_CITIES).map((slug) => findCity(slug)?.name ?? slug);
   const more = job.cities.length - SHOWN_CITIES;
-  return job.cities.slice(0, SHOWN_CITIES).join(', ') + (more > 0 ? ` +${more}` : '');
+  return names.join(', ') + (more > 0 ? ` +${more}` : '');
 }
 
 export const MODE_LABELS: Record<WorkMode, string> = {
@@ -112,9 +121,11 @@ export function formatAge(iso: string, now: Date): string {
   return days < 365 ? `${Math.floor(days / 30)}mo` : `${Math.floor(days / 365)}y`;
 }
 
+// Making one of these is slow, and a full build asks for ages over a hundred thousand times.
+const words = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+
 /** Age in words: "2 hours ago", "yesterday". */
 export function formatAgo(iso: string, now: Date): string {
-  const words = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
   const age = Math.max(0, now.getTime() - Date.parse(iso));
   if (age < HOUR) return 'less than an hour ago';
   if (age < DAY) return words.format(-Math.floor(age / HOUR), 'hour');

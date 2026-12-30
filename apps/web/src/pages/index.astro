@@ -1,0 +1,71 @@
+---
+import { checkedAt, builtAt, companies, index, jobs } from '@/build/catalogue';
+import Ago from '@/components/ago.astro';
+import { Pagination } from '@/components/pagination';
+import WindowLight from '@/components/window-light.astro';
+import { JobList } from '@/features/jobs/job-list';
+import { choicesFor, placeChoice } from '@/features/search/choices';
+import { Elsewhere } from '@/features/search/elsewhere';
+import { PAGE_SIZE, searchPath } from '@/features/search/filters';
+import { SearchForm } from '@/features/search/search-form';
+import Page from '@/layouts/page.astro';
+import { formatCount, plural } from '@/lib/format';
+import { to } from '@/lib/links';
+
+const newest = jobs.slice(0, PAGE_SIZE);
+const places = placeChoice(undefined, index.countByMarket({}, builtAt));
+---
+
+<Page>
+  <WindowLight />
+  <div class="mt-16 mb-10 sm:mt-22">
+    <h1 class="text-[clamp(2.7rem,8.4vw,4.6rem)] leading-[0.98] font-[560] tracking-[-0.035em]">
+      India’s openings,
+      <br />
+      in one window.
+    </h1>
+    <p class="mt-6 max-w-lg text-[1.13rem] leading-relaxed text-soft">
+      {jobs.length > 0
+        ? `${formatCount(jobs.length)} jobs from ${plural(companies.length, 'employer')}, in India`
+        : 'Jobs in India'}{' '}
+      or remote and open to India. No account, and every link goes to the source.
+    </p>
+  </div>
+
+  <SearchForm query="" place={places} choices={choicesFor({})} />
+
+  <section class="mt-14" aria-labelledby="newest">
+    {newest.length > 0 ? (
+      <>
+        <div class="flex items-baseline justify-between gap-6 pb-3 text-[0.94rem] text-faint">
+          <h2 id="newest">Newest</h2>
+          {checkedAt && (
+            <p>
+              Updated <Ago time={checkedAt} />
+            </p>
+          )}
+        </div>
+        <JobList jobs={newest} now={builtAt} />
+        <Pagination
+          page={1}
+          pages={Math.ceil(jobs.length / PAGE_SIZE)}
+          addressOf={(page) => to(searchPath({}, page))}
+        />
+      </>
+    ) : (
+      <div class="border-t border-line py-16">
+        <h2 id="newest" class="text-xl font-[560]">
+          No jobs here yet.
+        </h2>
+        <p class="mt-2 max-w-md text-soft">
+          Fill the database with <code class="text-ink">npm run ingest</code>, then start this again.
+        </p>
+      </div>
+    )}
+  </section>
+  <Elsewhere filters={{}} />
+</Page>
+
+<script>
+  import '@/browser/search-form';
+</script>
