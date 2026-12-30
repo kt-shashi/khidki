@@ -2,7 +2,9 @@
  * A list of jobs. Rows appear up to fifty times on a page and on thousands of
  * pages, so they carry short class names and their looks live here.
  */
+/* Rows follow the width of their list and not of the window, so that a list also fits beside a page. */
 .jobs {
+  container-type: inline-size;
   border-bottom: 1px solid var(--line);
 }
 
@@ -54,7 +56,7 @@
   white-space: nowrap;
 }
 
-/* Two short facts: in one line on a phone, one above the other on wider screens. */
+/* Two short facts: in one line in a narrow list, one above the other in a wide one. */
 .job-facts {
   display: flex;
   grid-column: 1;
@@ -119,7 +121,7 @@ save-job [aria-pressed='true'] {
   fill: currentColor;
 }
 
-@media (width >= 40rem) {
+@container (width >= 36rem) {
   .job {
     grid-template-columns: minmax(0, 1fr) 11.5rem 8.5rem 4rem 1.25rem;
   }
@@ -141,6 +143,13 @@ save-job [aria-pressed='true'] {
   .job save-job {
     grid-area: auto;
     justify-self: auto;
+  }
+}
+
+/* With room to spare, the facts move towards the middle, so the eye has less far to travel. */
+@container (width >= 60rem) {
+  .job {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2.2fr) minmax(0, 1.6fr) 4.5rem 1.25rem;
   }
 }
 
