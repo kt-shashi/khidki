@@ -1,6 +1,14 @@
-import { CREDITED, marketName } from '@khidki/core/browser';
+import {
+  CREDITED,
+  ROLE_GROUPS,
+  ROLE_GROUP_IDS,
+  marketName,
+  roleName,
+  rolesIn,
+  type Role,
+} from '@khidki/core/browser';
 import type { JobFilters } from '@khidki/search';
-import { CATEGORY_LABELS, plural } from '@/lib/format';
+import { plural } from '@/lib/format';
 
 const LEVEL_WORDS = {
   fresher: 'open to freshers',
@@ -10,6 +18,19 @@ const LEVEL_WORDS = {
 } as const;
 
 const capitalised = (text: string) => text.replace(/^./, (letter) => letter.toUpperCase());
+
+/** "Backend" reads better as "backend" inside a sentence, unlike "SAP", "DevOps" and "Android". */
+const inSentence = (name: string) =>
+  /^(?:Android|DevOps|[A-Z]{2})/.test(name) ? name : name.replace(/^./, (letter) => letter.toLowerCase());
+
+/** One role, two roles or one whole field by name. Null when naming them would take too long. */
+function nameRoles(roles: readonly Role[]): string | null {
+  const field = ROLE_GROUP_IDS.find(
+    (group) => roles.length === rolesIn(group).length && rolesIn(group).every((role) => roles.includes(role)),
+  );
+  if (field) return field === 'other' ? null : inSentence(ROLE_GROUPS[field].label);
+  return roles.length <= 2 ? roles.map((role) => inSentence(roleName(role))).join(' or ') : null;
+}
 
 /**
  * Say a search back in plain words: "312 hybrid jobs for “react” in Bengaluru".
@@ -23,12 +44,10 @@ export function describeSearch(
 ): string {
   const more = (total ?? 0) > (counted ?? 0);
   const uncounted = counted === null || (more && counted === 0);
-  const { query, market, workMode, category, level, postedWithinDays } = filters;
+  const { query, market, workMode, roles, without, level, postedWithinDays } = filters;
   const kind = [
     workMode === 'onsite' ? 'in-office' : workMode,
-    category && category !== 'other'
-      ? CATEGORY_LABELS[category].replace(/^[A-Z](?![A-Z])/, (letter) => letter.toLowerCase())
-      : null,
+    roles && nameRoles(roles),
     level === 'intern' ? 'internship' : 'job',
   ]
     .filter(Boolean)
@@ -37,7 +56,9 @@ export function describeSearch(
   const phrase = [
     uncounted ? capitalised(`${kind}s`) : plural(counted, kind),
     query && `for “${query}”`,
+    roles && !nameRoles(roles) && `in ${roles.length} roles`,
     market && `in ${marketName(market)}`,
+    without && `without “${without}”`,
     postedWithinDays &&
       (postedWithinDays === 1 ? 'from the last day' : `from the last ${postedWithinDays} days`),
   ]

@@ -1,11 +1,4 @@
-import {
-  findCity,
-  type Category,
-  type Level,
-  type Salary,
-  type Scope,
-  type WorkMode,
-} from '@khidki/core/browser';
+import { findCity, type Level, type Salary, type Scope, type WorkMode } from '@khidki/core/browser';
 
 const LAKH = 100_000;
 const CRORE = 10_000_000;
@@ -97,21 +90,6 @@ export const LEVEL_LABELS: Record<Level, string> = {
   mid: '1–4 years',
   senior: '5–7 years',
   lead: '8+ years, or lead',
-};
-
-export const CATEGORY_LABELS: Record<Category, string> = {
-  engineering: 'Engineering',
-  data: 'Data and AI',
-  product: 'Product',
-  design: 'Design',
-  marketing: 'Marketing',
-  sales: 'Sales',
-  support: 'Customer support',
-  finance: 'Finance',
-  people: 'People and HR',
-  operations: 'Operations',
-  legal: 'Legal',
-  other: 'Everything else',
 };
 
 /** A moment, as stored in the database or as lists carry it. */

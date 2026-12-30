@@ -1,4 +1,5 @@
 /** The words Khidki uses for a job. Plain data only, so that a browser can load this too. */
+import type { Role } from './roles.ts';
 
 /** Where a job can be done from, seen from India. Jobs that fit none of these are never stored. */
 export const SCOPES = ['india', 'remote-india', 'remote-apac', 'remote-worldwide'] as const;
@@ -68,7 +69,7 @@ export interface JobCard {
   workMode: WorkMode;
   /** Slugs from the city gazetteer. */
   cities: string[];
-  category: Category;
+  role: Role;
   level: Level | null;
   minYears: number | null;
   maxYears: number | null;

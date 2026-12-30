@@ -68,7 +68,7 @@ export default tseslint.config(
     'core holds pure domain rules and depends on no other package.',
   ),
   forbid(
-    ['browser.ts', 'vocabulary.ts', 'location/cities.ts', 'text/slug.ts'].map(
+    ['browser.ts', 'vocabulary.ts', 'roles.ts', 'location/cities.ts', 'text/slug.ts'].map(
       (file) => `packages/core/src/${file}`,
     ),
     ['@khidki/*', ...NOT_FOR_BROWSERS],

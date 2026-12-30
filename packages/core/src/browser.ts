@@ -3,5 +3,6 @@
  * without Node modules or a schema library behind them. ESLint keeps it so.
  */
 export * from './vocabulary.ts';
+export * from './roles.ts';
 export { citiesInMarket, findCity, marketName, marketOf, type City } from './location/cities.ts';
 export { slugify } from './text/slug.ts';

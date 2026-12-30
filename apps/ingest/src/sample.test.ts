@@ -9,7 +9,7 @@ it('covers every kind of page: all modes, a long employer, pay and extracts', ()
   expect(added).toHaveLength(90);
   expect(jobs).toHaveLength(90);
   expect(new Set(jobs.map(({ workMode }) => workMode))).toEqual(new Set(['onsite', 'hybrid', 'remote']));
-  expect(new Set(jobs.map(({ category }) => category)).size).toBeGreaterThan(3);
+  expect(new Set(jobs.map(({ role }) => role)).size).toBeGreaterThan(3);
   expect(jobs.filter(({ company }) => company.name === 'Example Large Employer').length).toBeGreaterThan(50);
   expect(jobs.some(({ salary }) => salary)).toBe(true);
   expect(jobs.every(({ highlights }) => highlights.duties.length > 0)).toBe(true);

@@ -1,6 +1,6 @@
-import { CATEGORIES, LEVELS, WORK_MODES, marketName } from '@khidki/core/browser';
+import { LEVELS, WORK_MODES, marketName } from '@khidki/core/browser';
 import type { JobFilters } from '@khidki/search';
-import { CATEGORY_LABELS, LEVEL_LABELS, MODE_LABELS, formatCount } from '@/lib/format';
+import { LEVEL_LABELS, MODE_LABELS, formatCount } from '@/lib/format';
 import { PARAMS, WITHIN_DAYS } from './filters';
 
 interface Option {
@@ -40,12 +40,6 @@ const coloured = (options: Option[]) => options.map((option) => ({ ...option, hu
 
 export function choicesFor(filters: JobFilters): Choice[] {
   return [
-    {
-      name: PARAMS.category,
-      placeholder: 'Any field',
-      value: filters.category ?? '',
-      options: coloured(labelled(CATEGORIES, CATEGORY_LABELS)),
-    },
     {
       name: PARAMS.level,
       placeholder: 'Any experience',

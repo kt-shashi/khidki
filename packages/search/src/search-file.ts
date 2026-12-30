@@ -1,7 +1,7 @@
 import type { JobCard } from '@khidki/core/browser';
 
 /** Goes up when the layout changes, so that a page never reads a file it does not understand. */
-export const SEARCH_FILE_VERSION = 2;
+export const SEARCH_FILE_VERSION = 3;
 
 /** Values that repeat, kept once each, with a number wherever one is used. */
 interface Coded<T extends string = string> {
@@ -32,7 +32,7 @@ export interface SearchFile {
   companies: { names: string[]; slugs: string[]; codes: number[] };
   scopes: Coded<JobCard['scope']>;
   workModes: Coded<JobCard['workMode']>;
-  categories: Coded<JobCard['category']>;
+  roles: Coded<JobCard['role']>;
   levels: Coded<NonNullable<JobCard['level']>>;
   employmentTypes: Coded<NonNullable<JobCard['employmentType']>>;
   credits: Coded<NonNullable<JobCard['credit']>>;
@@ -73,7 +73,7 @@ export function packJobs(jobs: readonly JobCard[], checkedAt: string | null): Se
     },
     scopes: code(jobs.map(({ scope }) => scope)),
     workModes: code(jobs.map(({ workMode }) => workMode)),
-    categories: code(jobs.map(({ category }) => category)),
+    roles: code(jobs.map(({ role }) => role)),
     levels: code(jobs.map(({ level }) => level)),
     employmentTypes: code(jobs.map(({ employmentType }) => employmentType)),
     credits: code(jobs.map(({ credit }) => credit)),
@@ -114,7 +114,7 @@ export function unpackJobs(file: SearchFile): JobCard[] {
       scope: read(file.scopes, row) ?? 'india',
       workMode: read(file.workModes, row) ?? 'onsite',
       cities: cities[row] ?? [],
-      category: read(file.categories, row) ?? 'other',
+      role: read(file.roles, row) ?? 'other',
       level: read(file.levels, row),
       minYears: years(file.minYears[row]),
       maxYears: years(file.maxYears[row]),

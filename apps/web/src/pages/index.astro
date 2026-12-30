@@ -35,7 +35,13 @@ const places = placeChoice(undefined, index.countByMarket({}, builtAt));
     </p>
   </div>
 
-  <SearchForm query="" place={places} choices={choicesFor({})} />
+  <SearchForm query="" place={places} choices={choicesFor({})} roleCounts={index.countByRole({}, builtAt)}>
+    <a
+      data-my-search
+      hidden
+      class="px-3 py-1.5 underline decoration-light decoration-2 underline-offset-4"
+    ></a>
+  </SearchForm>
 
   <section class="mt-14" aria-labelledby="newest">
     {newest.length > 0 ? (

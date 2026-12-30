@@ -58,7 +58,7 @@ it('gives everything a page shows', () => {
     scope: 'india',
     workMode: 'onsite',
     cities: ['noida', 'pune'],
-    category: 'engineering',
+    role: 'other',
     level: null,
     minYears: null,
     maxYears: null,

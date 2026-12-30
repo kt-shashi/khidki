@@ -1,3 +1,4 @@
+import { readRole, type Category } from '@khidki/core';
 import {
   creditFor,
   type Highlights,
@@ -38,7 +39,7 @@ interface Row {
   slug: string;
   scope: JobCard['scope'];
   workMode: JobCard['workMode'];
-  category: JobCard['category'];
+  category: Category;
   level: JobCard['level'];
   minYears: number | null;
   maxYears: number | null;
@@ -123,6 +124,7 @@ export class Catalogue {
 }
 
 function toListedJob(row: Row, cities: string[]): ListedJob {
+  const skills = JSON.parse(row.skills) as string[];
   const { salaryMin, salaryMax, salaryCurrency, salaryPeriod } = row;
   return {
     id: row.id,
@@ -131,7 +133,8 @@ function toListedJob(row: Row, cities: string[]): ListedJob {
     scope: row.scope,
     workMode: row.workMode,
     cities,
-    category: row.category,
+    // Worked out here and not stored, so that better rules apply at once to every job.
+    role: readRole(row.title, skills, row.category),
     level: row.level,
     minYears: row.minYears,
     maxYears: row.maxYears,
@@ -140,7 +143,7 @@ function toListedJob(row: Row, cities: string[]): ListedJob {
       salaryCurrency && salaryPeriod
         ? { min: salaryMin, max: salaryMax, currency: salaryCurrency, period: salaryPeriod }
         : null,
-    skills: JSON.parse(row.skills) as string[],
+    skills,
     listedAt: Date.parse(row.listedAt),
     dateIsStated: row.postedAt !== null,
     credit: creditFor(row.source),
