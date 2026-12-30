@@ -125,7 +125,7 @@ function toListedJob(row: Row, cities: string[]): ListedJob {
         ? { min: salaryMin, max: salaryMax, currency: salaryCurrency, period: salaryPeriod }
         : null,
     skills: JSON.parse(row.skills) as string[],
-    listedAt: row.listedAt,
+    listedAt: Date.parse(row.listedAt),
     dateIsStated: row.postedAt !== null,
     source: row.source,
     url: row.url,

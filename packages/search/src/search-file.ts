@@ -57,7 +57,7 @@ const MINUTE = 60_000;
 const NONE = -1;
 
 export function packJobs(jobs: readonly JobCard[], checkedAt: string | null): SearchFile {
-  const newest = jobs.reduce((latest, job) => Math.max(latest, Date.parse(job.listedAt)), 0);
+  const newest = jobs.reduce((latest, job) => Math.max(latest, job.listedAt), 0);
   const companies = code(jobs.map(({ company }) => company.slug));
   const names = new Map(jobs.map(({ company }) => [company.slug, company.name]));
   return {
@@ -83,7 +83,7 @@ export function packJobs(jobs: readonly JobCard[], checkedAt: string | null): Se
       salary ? [[row, salary.min, salary.max, salary.currency, salary.period]] : [],
     ),
     newest: new Date(newest).toISOString(),
-    ages: jobs.map(({ listedAt }) => Math.round((newest - Date.parse(listedAt)) / MINUTE)),
+    ages: jobs.map(({ listedAt }) => Math.round((newest - listedAt) / MINUTE)),
     undated: jobs.flatMap(({ dateIsStated }, row) => (dateIsStated ? [] : [row])),
   };
 }
@@ -119,7 +119,7 @@ export function unpackJobs(file: SearchFile): JobCard[] {
       employmentType: read(file.employmentTypes, row),
       salary: salaries.get(row) ?? null,
       skills: skills[row] ?? [],
-      listedAt: new Date(newest - (file.ages[row] ?? 0) * MINUTE).toISOString(),
+      listedAt: newest - (file.ages[row] ?? 0) * MINUTE,
       dateIsStated: !undated.has(row),
     };
   });

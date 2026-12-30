@@ -36,21 +36,17 @@ const FADES_IN_DAYS = 21;
 /** One fact of every job, as a number, because numbers are far quicker to compare than text. */
 class Column {
   readonly #numbers = new Map<string | null, number>();
-  readonly #rows: number[][] = [];
   readonly values: number[];
 
   constructor(values: (string | null)[]) {
-    this.values = values.map((value, row) => {
-      const number = this.#numbers.get(value) ?? this.#numbers.size;
-      this.#numbers.set(value, number);
-      (this.#rows[number] ??= []).push(row);
+    this.values = values.map((value) => {
+      let number = this.#numbers.get(value);
+      if (number === undefined) {
+        number = this.#numbers.size;
+        this.#numbers.set(value, number);
+      }
       return number;
     });
-  }
-
-  /** The jobs that have one value. */
-  rowsWith(value: string): readonly number[] {
-    return this.#rows[this.#numbers.get(value) ?? -1] ?? [];
   }
 
   /** A test for one value, which lets every job through when no value is asked for. */
@@ -69,9 +65,9 @@ class Column {
 export class JobIndex {
   /** In the order lists show them when nothing is searched for. */
   readonly jobs: readonly JobCard[];
-  readonly #rows: Map<string, number>;
+  #rows: Map<string, number> | undefined;
+  readonly #rowsByCategory = new Map<Category, number[]>();
   readonly #markets: string[][];
-  readonly #listedAt: number[];
   readonly #workMode: Column;
   readonly #level: Column;
   readonly #category: Column;
@@ -80,9 +76,7 @@ export class JobIndex {
 
   constructor(jobs: readonly JobCard[]) {
     this.jobs = jobs;
-    this.#rows = new Map(jobs.map(({ id }, row) => [id, row]));
-    this.#markets = jobs.map(({ cities }) => [...new Set(cities.map(marketOfCity))]);
-    this.#listedAt = jobs.map(({ listedAt }) => Date.parse(listedAt));
+    this.#markets = jobs.map(({ cities }) => marketsOf(cities));
     this.#workMode = new Column(jobs.map(({ workMode }) => workMode));
     this.#level = new Column(jobs.map(({ level }) => level));
     this.#category = new Column(jobs.map(({ category }) => category));
@@ -90,7 +84,7 @@ export class JobIndex {
   }
 
   find(id: string): JobCard | null {
-    return this.jobs[this.#rows.get(id) ?? -1] ?? null;
+    return this.jobs[this.#rowOf(id) ?? -1] ?? null;
   }
 
   /** Best match first when there are words to match, and newest first when there are none. */
@@ -117,7 +111,7 @@ export class JobIndex {
 
   /** Jobs like this one at other employers. A title in the same words says most, then seniority and place. */
   similarTo(id: string, limit: number): JobCard[] {
-    const here = this.#rows.get(id);
+    const here = this.#rowOf(id);
     const job = this.find(id);
     if (here === undefined || !job) return [];
     const alike = this.#words.titlesLike(here);
@@ -126,7 +120,7 @@ export class JobIndex {
     const sameMode = this.#workMode.values[here];
     const nearby = new Set(this.#markets[here]);
 
-    return this.#closest(this.#category.rowsWith(job.category), limit, (row) => {
+    return this.#closest(this.#inCategory(job.category), limit, (row) => {
       if (sameEmployer(row)) return 0;
       return (
         1 +
@@ -166,14 +160,14 @@ export class JobIndex {
       this.#category.is(filters.category),
       this.#company.is(filters.company),
       (row: number) => !market || (this.#markets[row]?.includes(market) ?? false),
-      (row: number) => (this.#listedAt[row] ?? 0) >= since,
+      (row: number) => this.#listedAt(row) >= since,
     ];
     const rows = scores ? [...scores.keys()].sort((a, b) => a - b) : [...this.jobs.keys()];
     return { rows: rows.filter((row) => tests.every((fits) => fits(row))), scores };
   }
 
   #fade(score: number, row: number, now: Date): number {
-    const days = Math.max(0, now.getTime() - (this.#listedAt[row] ?? 0)) / DAY;
+    const days = Math.max(0, now.getTime() - this.#listedAt(row)) / DAY;
     return score / (1 + days / FADES_IN_DAYS);
   }
 
@@ -192,8 +186,27 @@ export class JobIndex {
     return this.#cards(best.map(({ row }) => row));
   }
 
+  #rowOf(id: string): number | undefined {
+    this.#rows ??= new Map(this.jobs.map((job, row) => [job.id, row]));
+    return this.#rows.get(id);
+  }
+
+  #inCategory(category: Category): number[] {
+    let rows = this.#rowsByCategory.get(category);
+    if (!rows) {
+      const fits = this.#category.is(category);
+      rows = [...this.jobs.keys()].filter(fits);
+      this.#rowsByCategory.set(category, rows);
+    }
+    return rows;
+  }
+
+  #listedAt(row: number): number {
+    return this.jobs[row]?.listedAt ?? 0;
+  }
+
   #newestFirst(a: number, b: number): number {
-    return (this.#listedAt[b] ?? 0) - (this.#listedAt[a] ?? 0) || a - b;
+    return this.#listedAt(b) - this.#listedAt(a) || a - b;
   }
 
   #cards(rows: number[]): JobCard[] {
@@ -201,7 +214,18 @@ export class JobIndex {
   }
 }
 
-function marketOfCity(slug: string): string {
-  const city = findCity(slug);
-  return city ? marketOf(city) : slug;
+const marketOfCity = new Map<string, string>();
+
+/** The markets some cities belong to. Most jobs name one city, and few cities are ever named. */
+function marketsOf(cities: readonly string[]): string[] {
+  const markets = cities.map((slug) => {
+    let market = marketOfCity.get(slug);
+    if (market === undefined) {
+      const city = findCity(slug);
+      market = city ? marketOf(city) : slug;
+      marketOfCity.set(slug, market);
+    }
+    return market;
+  });
+  return markets.length > 1 ? [...new Set(markets)] : markets;
 }
