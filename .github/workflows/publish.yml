@@ -88,11 +88,15 @@ jobs:
           restore-keys: jobs-
       - name: Read the job feeds
         if: github.event_name != 'push' || steps.earlier.outputs.cache-matched-key == ''
+        env: &keys
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: npm run ingest ${{ inputs.fresh && '-- --fresh' || '' }}
       # A commit goes online with the jobs already there. If it adds a removal
       # request, that takes effect here, within minutes.
       - name: Apply removal requests
         if: github.event_name == 'push' && steps.earlier.outputs.cache-matched-key != ''
+        env: *keys
         run: npm run ingest -- --tidy
       - name: Keep the jobs for next time
         uses: actions/cache/save@v6

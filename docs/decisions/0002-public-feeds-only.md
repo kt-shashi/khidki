@@ -21,12 +21,11 @@ systems. The site says so, and points people to the portals too.
 
 ## Sources considered and left out
 
-| Source                                  | Reason                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| SmartRecruiters                         | robots.txt on its feed bars every crawler except LinkedIn's                                                               |
-| Remotive                                | robots.txt bars its API path, and the free feed holds only about ten jobs                                                 |
-| Recruitee                               | Closes its feed to readers without a token on 10 February 2027                                                            |
-| Workday, BambooHR, Darwinbox, TurboHire | Terms, robots.txt or active blocking                                                                                      |
-| We Work Remotely                        | Its feed page invites reuse, but its API terms forbid job search services. Ask first                                      |
-| Keka                                    | Popular in India, but its feed is undocumented. Worth asking for permission                                               |
-| Adzuna                                  | **The best way to grow.** Covers India widely and allows free sites with credit, but the operator must register for a key |
+| Source                                  | Reason                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| SmartRecruiters                         | robots.txt on its feed bars every crawler except LinkedIn's                          |
+| Remotive                                | robots.txt bars its API path, and the free feed holds only about ten jobs            |
+| Recruitee                               | Closes its feed to readers without a token on 10 February 2027                       |
+| Workday, BambooHR, Darwinbox, TurboHire | Terms, robots.txt or active blocking                                                 |
+| We Work Remotely                        | Its feed page invites reuse, but its API terms forbid job search services. Ask first |
+| Keka                                    | Popular in India, but its feed is undocumented. Worth asking for permission          |

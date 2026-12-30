@@ -17,7 +17,10 @@ const groups = [...Map.groupBy(companies, letterOf)].sort(([a], [b]) => a.locale
 
 <Page title="Companies" description="Every employer with an open job on Khidki, from A to Z.">
   <PageIntro title="Companies">
-    <p>{plural(companies.length, 'employer')} with a job open now. The number is how many.</p>
+    <p>
+      {plural(companies.filter(({ counted }) => counted > 0).length, 'employer')} with a job open now, and the
+      number is how many. Names without a number have jobs through Adzuna.
+    </p>
   </PageIntro>
   <nav aria-label="Letters" class="-mx-2 mb-12 flex flex-wrap text-soft">
     {groups.map(([letter]) => (
@@ -37,10 +40,10 @@ const groups = [...Map.groupBy(companies, letterOf)].sort(([a], [b]) => a.locale
           {letter}
         </h2>
         <ul class="names">
-          {listed.map(({ name, slug, jobs }) => (
+          {listed.map(({ name, slug, counted }) => (
             <li>
               <a href={to(`/companies/${slug}/`)}>{name}</a>
-              <span>{formatCount(jobs.length)}</span>
+              {counted > 0 && <span>{formatCount(counted)}</span>}
             </li>
           ))}
         </ul>

@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 import { findSource } from '@khidki/core';
 import { Catalogue, JobStore, openDatabase } from '@khidki/db';
 import { CONNECTORS, HttpClient, type Board } from '@khidki/sources';
-import { loadConfig, type Config } from './config.ts';
+import { loadConfig, loadKeys, type Config } from './config.ts';
 import { ingest } from './pipeline.ts';
 import { OptOutList, loadBoards, loadOptOuts } from './registry.ts';
 import { describeRun } from './report.ts';
@@ -47,7 +47,9 @@ interface RunOptions {
 
 async function runOnce(config: Config, { source, board, fresh, tidy }: RunOptions): Promise<boolean> {
   const started = performance.now();
-  const boards = tidy ? [] : chooseBoards(loadBoards(config.dataDirectory), source, board);
+  const keys = loadKeys(Object.values(CONNECTORS));
+  const readable = loadBoards(config.dataDirectory).filter((entry) => !keys.missing.includes(entry.source));
+  const boards = tidy ? [] : chooseBoards(readable, source, board);
   const db = openDatabase(config.databasePath);
   try {
     const http = new HttpClient({
@@ -55,13 +57,20 @@ async function runOnce(config: Config, { source, board, fresh, tidy }: RunOption
       intervals: Object.fromEntries(
         Object.values(CONNECTORS).map(({ pace }) => [pace.site, pace.intervalMs]),
       ),
+      keys: keys.bySite,
     });
+    const store = new JobStore(db);
+    // Without a key there is no leave to show a source's jobs either.
+    for (const name of keys.missing) {
+      console.log(`${findSource(name)?.name ?? name} is left out: its key is not set. See .env.example.`);
+      store.removeSource(name);
+    }
     let done = 0;
     const outcomes = await ingest({
       boards,
       connectors: CONNECTORS,
       http,
-      store: new JobStore(db),
+      store,
       optOuts: new OptOutList(loadOptOuts(config.dataDirectory)),
       fresh: fresh ?? false,
       retire: board === undefined,

@@ -113,6 +113,20 @@ export const SOURCES = [
     },
     practice: 'Credits Jobicy, and sends every application to its own listing.',
   },
+  {
+    id: 'adzuna',
+    name: 'Adzuna',
+    kind: 'job-board',
+    homepage: 'https://www.adzuna.in',
+    permission: {
+      words:
+        'Showing our job listings on a publicly accessible job website or app, with Adzuna attribution and our links, without charging users, does not need a commercial licence.',
+      url: 'https://developer.adzuna.com/docs/terms_of_service',
+      checked: '2026-12-30',
+    },
+    practice:
+      'Reads its official API with a key, names Adzuna beside each job, keeps its links, and leaves its jobs out of every count.',
+  },
 ] as const satisfies readonly Source[];
 
 export type SourceId = (typeof SOURCES)[number]['id'];

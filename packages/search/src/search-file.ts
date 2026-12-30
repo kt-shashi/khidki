@@ -1,7 +1,7 @@
 import type { JobCard } from '@khidki/core/browser';
 
 /** Goes up when the layout changes, so that a page never reads a file it does not understand. */
-export const SEARCH_FILE_VERSION = 1;
+export const SEARCH_FILE_VERSION = 2;
 
 /** Values that repeat, kept once each, with a number wherever one is used. */
 interface Coded<T extends string = string> {
@@ -35,6 +35,7 @@ export interface SearchFile {
   categories: Coded<JobCard['category']>;
   levels: Coded<NonNullable<JobCard['level']>>;
   employmentTypes: Coded<NonNullable<JobCard['employmentType']>>;
+  credits: Coded<NonNullable<JobCard['credit']>>;
   cities: CodedLists;
   skills: CodedLists;
   /** Years of experience, or -1 when the posting does not say. */
@@ -75,6 +76,7 @@ export function packJobs(jobs: readonly JobCard[], checkedAt: string | null): Se
     categories: code(jobs.map(({ category }) => category)),
     levels: code(jobs.map(({ level }) => level)),
     employmentTypes: code(jobs.map(({ employmentType }) => employmentType)),
+    credits: code(jobs.map(({ credit }) => credit)),
     cities: codeLists(jobs.map(({ cities }) => cities)),
     skills: codeLists(jobs.map(({ skills }) => skills)),
     minYears: jobs.map(({ minYears }) => minYears ?? NONE),
@@ -121,6 +123,7 @@ export function unpackJobs(file: SearchFile): JobCard[] {
       skills: skills[row] ?? [],
       listedAt: newest - (file.ages[row] ?? 0) * MINUTE,
       dateIsStated: !undated.has(row),
+      credit: read(file.credits, row),
     };
   });
 }

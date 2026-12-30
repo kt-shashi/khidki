@@ -22,6 +22,7 @@ const job = (overrides: Partial<JobCard> = {}): JobCard => ({
   skills: [],
   listedAt: daysAgo(1),
   dateIsStated: true,
+  credit: null,
   ...overrides,
 });
 const at = (name: string) => ({ name, slug: name.toLowerCase().replaceAll(' ', '-') });
@@ -127,6 +128,15 @@ describe('filtering', () => {
       { market: 'bengaluru', jobs: 1 },
     ]);
   });
+});
+
+it('finds jobs that may not be counted, and leaves them out of every number', () => {
+  const among = new JobIndex([job(), job({ credit: 'adzuna' }), job({ credit: 'adzuna', cities: ['pune'] })]);
+  expect(among.search({}, { number: 1, size: 9 }, NOW)).toMatchObject({ total: 3, counted: 1 });
+  expect(among.countByMarket({}, NOW)).toEqual([
+    { market: 'bengaluru', jobs: 1 },
+    { market: 'pune', jobs: 0 },
+  ]);
 });
 
 it('keeps the order it was given when there are no words to match', () => {

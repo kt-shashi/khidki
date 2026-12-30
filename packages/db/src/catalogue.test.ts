@@ -67,6 +67,7 @@ it('gives everything a page shows', () => {
     skills: ['Java'],
     listedAt: NOW.getTime(),
     dateIsStated: false,
+    credit: null,
     source: 'greenhouse',
     url: 'https://jobs.example/a',
     applyUrl: 'https://jobs.example/a/apply',

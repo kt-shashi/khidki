@@ -1,4 +1,4 @@
-import { marketName } from '@khidki/core/browser';
+import { CREDITED, marketName } from '@khidki/core/browser';
 import type { JobFilters } from '@khidki/search';
 import { CATEGORY_LABELS, plural } from '@/lib/format';
 
@@ -13,9 +13,16 @@ const capitalised = (text: string) => text.replace(/^./, (letter) => letter.toUp
 
 /**
  * Say a search back in plain words: "312 hybrid jobs for “react” in Bengaluru".
- * Until the jobs are counted, `total` is null: "Hybrid jobs for “react” in Bengaluru".
+ * Until the jobs are counted, `counted` is null: "Hybrid jobs for “react” in Bengaluru".
+ * `total` is higher when some of the jobs found may not be counted.
  */
-export function describeSearch(filters: JobFilters, total: number | null): string {
+export function describeSearch(
+  filters: JobFilters,
+  counted: number | null,
+  total: number | null = counted,
+): string {
+  const more = (total ?? 0) > (counted ?? 0);
+  const uncounted = counted === null || (more && counted === 0);
   const { query, market, workMode, category, level, postedWithinDays } = filters;
   const kind = [
     workMode === 'onsite' ? 'in-office' : workMode,
@@ -28,7 +35,7 @@ export function describeSearch(filters: JobFilters, total: number | null): strin
     .join(' ');
 
   const phrase = [
-    total === null ? capitalised(`${kind}s`) : plural(total, kind),
+    uncounted ? capitalised(`${kind}s`) : plural(counted, kind),
     query && `for “${query}”`,
     market && `in ${marketName(market)}`,
     postedWithinDays &&
@@ -36,5 +43,7 @@ export function describeSearch(filters: JobFilters, total: number | null): strin
   ]
     .filter(Boolean)
     .join(' ');
-  return level && level !== 'intern' ? `${phrase}, ${LEVEL_WORDS[level]}` : phrase;
+  const said = level && level !== 'intern' ? `${phrase}, ${LEVEL_WORDS[level]}` : phrase;
+  if (!more) return said;
+  return `${said}${uncounted ? '' : ', and more'} through ${CREDITED.adzuna.name}`;
 }

@@ -36,9 +36,16 @@ export interface Company {
   name: string;
   slug: string;
   jobs: ListedJob[];
+  /** How many of them may be counted in public. */
+  counted: number;
 }
 
 /** Employers with a job open now, from A to Z. */
 export const companies: readonly Company[] = [...Map.groupBy(jobs, ({ company }) => company.slug).entries()]
-  .map(([slug, theirs]) => ({ slug, name: theirs[0]?.company.name ?? slug, jobs: theirs }))
+  .map(([slug, theirs]) => ({
+    slug,
+    name: theirs[0]?.company.name ?? slug,
+    jobs: theirs,
+    counted: theirs.filter(({ credit }) => !credit).length,
+  }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));

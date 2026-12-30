@@ -38,8 +38,15 @@ export interface Connector {
   source: SourceId;
   /** `complete` when a feed lists every open job, `recent` when it lists only the newest. */
   coverage: 'complete' | 'recent';
+  /** For `recent` feeds: how many days a job stays once the feed no longer lists it. */
+  lifetimeDays?: number;
   /** Milliseconds to leave between requests, and the site they apply to. */
   pace: { site: string; intervalMs: number };
+  /**
+   * For APIs that answer only to a key: the site, and which setting holds the
+   * value of each parameter. A source whose key is missing is not read.
+   */
+  key?: { site: string; settings: Record<string, string> };
   read(board: Board, http: HttpClient, options?: ReadOptions): Promise<Feed>;
   /**
    * Look up the employer's proper name, for feeds that leave it out. Used once,

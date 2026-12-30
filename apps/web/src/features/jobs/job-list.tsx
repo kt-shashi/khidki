@@ -13,6 +13,7 @@ import {
   isNew,
 } from '@/lib/format';
 import { to } from '@/lib/links';
+import { CreditLink } from './credit';
 import { jobPath } from './job-path';
 
 interface Fact {
@@ -51,6 +52,7 @@ function JobRow({ job, now, showCompany }: { job: JobCard; now: Date; showCompan
           <a href={to(path)}>{job.title}</a>
         </h3>
         <p class="job-company">{showCompany ? job.company.name : CATEGORY_LABELS[job.category]}</p>
+        {job.credit && <CreditLink to={job.credit} />}
       </div>
       <Facts
         facts={[

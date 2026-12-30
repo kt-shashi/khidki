@@ -45,7 +45,7 @@ npm run dev                       # http://localhost:3000
 ## Where the jobs come from
 
 Employers publish openings through hiring systems, which offer them as public feeds. Khidki reads **over 1,100 employers** on
-Greenhouse, Lever, Ashby, Workable and Kula, plus two job boards that allow reuse, Himalayas and Jobicy.
+Greenhouse, Lever, Ashby, Workable and Kula, plus three job boards that allow reuse: Himalayas, Jobicy and, with a free key, Adzuna.
 
 It does **not** scrape Naukri, LinkedIn, Indeed or other portals. They forbid it, and Indian courts have stopped sites that
 did. That means Khidki has only part of the market, mostly companies that use modern hiring systems. It links to the portals for the rest.

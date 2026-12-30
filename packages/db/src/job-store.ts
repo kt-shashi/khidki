@@ -9,6 +9,8 @@ export interface BoardRead {
    * `recent` feeds list only the newest, so a missing job has just scrolled off.
    */
   coverage: 'complete' | 'recent';
+  /** For `recent` feeds: how many days a job stays once the feed no longer lists it. */
+  lifetimeDays?: number | undefined;
   /** Every posting in the feed, including those not open to India. */
   feedSize: number;
   /** The postings that passed. */
@@ -25,7 +27,7 @@ export interface SaveResult {
 
 /** One empty answer may be a glitch at the source. Two in a row are believed. */
 const EMPTY_READS_BEFORE_CLOSING = 2;
-/** A job from a `recent` feed is assumed closed once it is this old. */
+/** A job from a `recent` feed is assumed closed once it is this old, unless the feed says otherwise. */
 const RECENT_FEED_LIFETIME_DAYS = 30;
 const DAY = 86_400_000;
 
@@ -305,7 +307,7 @@ export class JobStore {
           now,
           source: read.source,
           board: read.board,
-          cutoff: daysBefore(read.readAt, RECENT_FEED_LIFETIME_DAYS),
+          cutoff: daysBefore(read.readAt, read.lifetimeDays ?? RECENT_FEED_LIFETIME_DAYS),
         }).changes,
     );
   }

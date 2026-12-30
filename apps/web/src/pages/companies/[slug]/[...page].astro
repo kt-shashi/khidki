@@ -27,17 +27,21 @@ interface Props {
 }
 
 const { company, shown, page, pages } = Astro.props;
-const { name, slug, jobs } = company;
+const { name, slug, jobs, counted } = company;
+const count = counted > 0 ? plural(counted, 'open job') : 'Open jobs';
+const more = counted > 0 && counted < jobs.length ? ', and more through Adzuna' : '';
 const title = `Jobs at ${name}`;
 ---
 
 <Page
   title={page > 1 ? `${title}, page ${page}` : title}
-  description={`${plural(jobs.length, 'open job')} at ${name}, in India or remote and open to India.`}
+  description={`${count} at ${name}, in India or remote and open to India.`}
   listed={page === 1}
 >
   <PageIntro title={name}>
-    <p>{plural(jobs.length, 'open job')} in India, or remote and open to India.</p>
+    <p>
+      {count} in India, or remote and open to India{more}.
+    </p>
   </PageIntro>
   <h2 class="sr-only">Open jobs</h2>
   <JobList jobs={shown} now={builtAt} showCompany={false} />
