@@ -1,4 +1,10 @@
-import type { Highlights, JobCard, ListedJob, SalaryPeriod } from '@khidki/core/browser';
+import {
+  creditFor,
+  type Highlights,
+  type JobCard,
+  type ListedJob,
+  type SalaryPeriod,
+} from '@khidki/core/browser';
 import type { Database } from './connection.ts';
 
 export interface SourceStats {
@@ -137,6 +143,7 @@ function toListedJob(row: Row, cities: string[]): ListedJob {
     skills: JSON.parse(row.skills) as string[],
     listedAt: Date.parse(row.listedAt),
     dateIsStated: row.postedAt !== null,
+    credit: creditFor(row.source),
     source: row.source,
     url: row.url,
     applyUrl: row.applyUrl,

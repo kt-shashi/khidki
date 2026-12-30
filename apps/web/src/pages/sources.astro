@@ -1,5 +1,5 @@
 ---
-import { SOURCES } from '@khidki/core';
+import { SOURCES, creditFor } from '@khidki/core';
 import { sources } from '@/build/catalogue';
 import Ago from '@/components/ago.astro';
 import PageIntro from '@/components/page-intro.astro';
@@ -24,7 +24,7 @@ const entries = SOURCES.map((source) => ({ ...source, read: sources.get(source.i
   </PageIntro>
 
   <ul class="mb-16 border-b border-line">
-    {entries.map(({ name, kind, homepage, permission, practice, read }) => (
+    {entries.map(({ id, name, kind, homepage, permission, practice, read }) => (
       <li class="gap-x-16 border-t border-line py-7 lg:grid lg:grid-cols-[minmax(0,20rem)_minmax(0,46rem)]">
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 lg:block">
           <h2 class="text-xl font-[560]">
@@ -36,7 +36,11 @@ const entries = SOURCES.map((source) => ({ ...source, read: sources.get(source.i
             </a>
           </h2>
           <p class="text-[0.94rem] text-faint lg:mt-1 lg:text-balance">
-            {read ? plural(read.openJobs, 'job') : 'Not read yet'}
+            {read
+              ? creditFor(id)
+                ? 'Not counted, as it asks'
+                : plural(read.openJobs, 'job')
+              : 'Not read yet'}
             {read && kind === 'employer' && ` from ${plural(read.boards, 'employer page')}`}
             {read?.lastSuccessAt && (
               <>
@@ -63,7 +67,10 @@ const entries = SOURCES.map((source) => ({ ...source, read: sources.get(source.i
   <Prose>
     <h2>Rules for reading</h2>
     <ul>
-      <li>Follow each site’s robots.txt, and stop when a site refuses.</li>
+      <li>
+        Follow each site’s robots.txt, and stop when a site refuses. An API that gives us a key is read under
+        its own terms instead.
+      </li>
       <li>Never sign in, solve a CAPTCHA or work around a block.</li>
       <li>Read slowly, and ask only for what has changed.</li>
       <li>Keep a short extract. The full text stays with the employer.</li>

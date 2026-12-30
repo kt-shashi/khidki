@@ -61,6 +61,30 @@
   white-space: nowrap;
 }
 
+/* Adzuna asks for its name beside each of its jobs, linked, in a label of at least 116 by 23 pixels. */
+.credit {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--field);
+  padding-inline: 0.6rem;
+  min-width: 116px;
+  min-height: 24px;
+  color: var(--soft);
+  font-size: 0.82rem;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.credit:hover {
+  border-color: var(--faint);
+  color: var(--ink);
+}
+
 /* Two short facts: in one line in a narrow list, one above the other in a wide one. */
 .job-facts {
   display: flex;

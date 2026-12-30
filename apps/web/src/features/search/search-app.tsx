@@ -69,7 +69,7 @@ export function SearchApp() {
       now: visit.now,
     };
   }, [visit, index, state, filters]);
-  const title = describeSearch(filters, found?.total ?? null);
+  const title = describeSearch(filters, found?.counted ?? null, found?.total);
 
   useEffect(() => {
     if (visit) document.title = `${title} · Khidki`;

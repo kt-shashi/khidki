@@ -23,6 +23,8 @@ export interface JobFilters {
 export interface JobPage {
   jobs: JobCard[];
   total: number;
+  /** The part of `total` that may be published. Some job boards do not allow their jobs to be counted. */
+  counted: number;
 }
 
 const DAY = 86_400_000;
@@ -95,14 +97,22 @@ export class JobIndex {
       rows.sort((a, b) => (rank.get(b) ?? 0) - (rank.get(a) ?? 0) || this.#newestFirst(a, b));
     }
     const start = (Math.max(1, page.number) - 1) * page.size;
-    return { jobs: this.#cards(rows.slice(start, start + page.size)), total: rows.length };
+    return {
+      jobs: this.#cards(rows.slice(start, start + page.size)),
+      total: rows.length,
+      counted: this.#counted(rows),
+    };
   }
 
-  /** How many jobs each market has under the other filters, largest first. */
+  /**
+   * How many jobs each market has under the other filters, largest first. Jobs that may not be
+   * counted put their market on the list, without adding to its number.
+   */
   countByMarket(filters: JobFilters, now = new Date()): { market: string; jobs: number }[] {
     const counts = new Map<string, number>();
     for (const row of this.#select({ ...filters, market: undefined }, now).rows) {
-      for (const market of this.#markets[row] ?? []) counts.set(market, (counts.get(market) ?? 0) + 1);
+      const one = this.jobs[row]?.credit ? 0 : 1;
+      for (const market of this.#markets[row] ?? []) counts.set(market, (counts.get(market) ?? 0) + one);
     }
     return [...counts]
       .map(([market, jobs]) => ({ market, jobs }))
@@ -164,6 +174,10 @@ export class JobIndex {
     ];
     const rows = scores ? [...scores.keys()].sort((a, b) => a - b) : [...this.jobs.keys()];
     return { rows: rows.filter((row) => tests.every((fits) => fits(row))), scores };
+  }
+
+  #counted(rows: number[]): number {
+    return rows.reduce((sum, row) => sum + (this.jobs[row]?.credit ? 0 : 1), 0);
   }
 
   #fade(score: number, row: number, now: Date): number {

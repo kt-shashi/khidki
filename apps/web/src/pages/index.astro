@@ -13,6 +13,9 @@ import { formatCount, plural } from '@/lib/format';
 import { to } from '@/lib/links';
 
 const newest = jobs.slice(0, PAGE_SIZE);
+const counted = jobs.filter(({ credit }) => !credit).length;
+const employers = companies.filter((company) => company.counted > 0).length;
+const more = counted < jobs.length ? ' and more through Adzuna' : '';
 const places = placeChoice(undefined, index.countByMarket({}, builtAt));
 ---
 
@@ -26,7 +29,7 @@ const places = placeChoice(undefined, index.countByMarket({}, builtAt));
     </h1>
     <p class="mt-6 max-w-lg text-[1.13rem] leading-relaxed text-soft">
       {jobs.length > 0
-        ? `${formatCount(jobs.length)} jobs from ${plural(companies.length, 'employer')}, in India`
+        ? `${formatCount(counted)} jobs from ${plural(employers, 'employer')}${more}, in India`
         : 'Jobs in India'}{' '}
       or remote and open to India. No account, and every link goes to the source.
     </p>

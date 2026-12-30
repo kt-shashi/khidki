@@ -6,7 +6,7 @@ import { PARAMS, WITHIN_DAYS } from './filters';
 interface Option {
   value: string;
   label: string;
-  /** How many jobs it leads to. */
+  /** How many jobs it leads to, when that may be said. */
   count?: string;
   /** Its colour, by a name from hues.css. */
   hue?: string;
@@ -67,7 +67,7 @@ export function choicesFor(filters: JobFilters): Choice[] {
   ];
 }
 
-/** Places with jobs under the current filters. The chosen one stays, even at zero. */
+/** Places with jobs under the current filters. The chosen one stays, even with none. */
 export function placeChoice(market: string | undefined, counts: readonly PlaceCount[]): Choice {
   const listed = counts.some((place) => place.market === market);
   const places = market && !listed ? [...counts, { market, jobs: 0 }] : counts;
@@ -78,7 +78,7 @@ export function placeChoice(market: string | undefined, counts: readonly PlaceCo
     options: places.map((place) => ({
       value: place.market,
       label: marketName(place.market),
-      count: formatCount(place.jobs),
+      ...(place.jobs > 0 && { count: formatCount(place.jobs) }),
     })),
   };
 }

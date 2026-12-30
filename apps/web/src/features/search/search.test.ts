@@ -52,6 +52,12 @@ it.each([
   expect(describeSearch(filters, total)).toBe(expected);
 });
 
+it('says that there are more jobs than it may count', () => {
+  expect(describeSearch({ market: 'pune' }, 12, 30)).toBe('12 jobs in Pune, and more through Adzuna');
+  expect(describeSearch({ market: 'pune' }, 0, 30)).toBe('Jobs in Pune through Adzuna');
+  expect(describeSearch({ market: 'pune' }, 0, 0)).toBe('0 jobs in Pune');
+});
+
 it('describes a search before the jobs are counted', () => {
   expect(describeSearch({ query: 'react', workMode: 'hybrid' }, null)).toBe('Hybrid jobs for “react”');
   expect(describeSearch({}, null)).toBe('Jobs');
@@ -63,7 +69,7 @@ describe('the choices of the search form', () => {
     expect(value).toBe('pune');
     expect(options.map(({ label, count }) => [label, count])).toEqual([
       ['Delhi NCR', '1,234'],
-      ['Pune', '0'],
+      ['Pune', undefined],
     ]);
     expect(placeChoice(undefined, []).options).toEqual([]);
   });

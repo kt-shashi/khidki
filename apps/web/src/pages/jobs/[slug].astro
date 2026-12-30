@@ -5,6 +5,7 @@ import { builtAt, index, jobs } from '@/build/catalogue';
 import Ago from '@/components/ago.astro';
 import WindowLight from '@/components/window-light.astro';
 import ApplyPanel from '@/features/jobs/apply-panel.astro';
+import { CreditLink } from '@/features/jobs/credit';
 import Extract from '@/features/jobs/extract.astro';
 import { JobList } from '@/features/jobs/job-list';
 import { jobSlug } from '@/features/jobs/job-path';
@@ -61,6 +62,7 @@ const description = `${facts.join(' · ')}. ${summary}`.slice(0, 200);
         </span>
         {job.company.name}
       </a>
+      {job.credit && <CreditLink to={job.credit} />}
       <h1 class="mt-4 text-[clamp(1.9rem,5vw,2.9rem)] leading-[1.06] font-[560] tracking-[-0.025em] [overflow-wrap:anywhere]">
         {job.title}
       </h1>

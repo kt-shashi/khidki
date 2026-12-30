@@ -47,6 +47,18 @@ export interface Highlights {
   requirements: string[];
 }
 
+/**
+ * Job boards that ask to be named beside every job of theirs, wherever it is
+ * shown, and that do not allow counts of their jobs to be published.
+ */
+export const CREDITED = {
+  adzuna: { name: 'Adzuna', homepage: 'https://www.adzuna.in' },
+} as const;
+export type Credit = keyof typeof CREDITED;
+
+export const creditFor = (source: string): Credit | null =>
+  Object.hasOwn(CREDITED, source) ? (source as Credit) : null;
+
 /** The facts a list shows and a search looks at. Holds none of the posting's own wording but its title. */
 export interface JobCard {
   id: string;
@@ -67,6 +79,8 @@ export interface JobCard {
   listedAt: number;
   /** False when the source gives no date and `listedAt` is when Khidki first saw the job. */
   dateIsStated: boolean;
+  /** Set when the job must be shown with a credit and left out of counts. */
+  credit: Credit | null;
 }
 
 /** Everything the page of one job shows. */
