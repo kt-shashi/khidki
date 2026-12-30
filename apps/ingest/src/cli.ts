@@ -14,6 +14,7 @@ const HELP = `Read job feeds and update the database.
   npm run ingest -- --source lever --board cred    read one board
   npm run ingest -- --every 6h                     keep running, once every six hours
   npm run ingest -- --fresh                        read feeds in full, even if they have not changed
+  npm run ingest -- --tidy                         apply removals from data/opt-outs.json, and read nothing
 
 Use --fresh once after changing how jobs are read, so that every job is read by the new rules.
 
@@ -41,11 +42,12 @@ interface RunOptions {
   source?: string | undefined;
   board?: string | undefined;
   fresh?: boolean | undefined;
+  tidy?: boolean | undefined;
 }
 
-async function runOnce(config: Config, { source, board, fresh }: RunOptions): Promise<boolean> {
+async function runOnce(config: Config, { source, board, fresh, tidy }: RunOptions): Promise<boolean> {
   const started = performance.now();
-  const boards = chooseBoards(loadBoards(config.dataDirectory), source, board);
+  const boards = tidy ? [] : chooseBoards(loadBoards(config.dataDirectory), source, board);
   const db = openDatabase(config.databasePath);
   try {
     const http = new HttpClient({
@@ -71,7 +73,7 @@ async function runOnce(config: Config, { source, board, fresh }: RunOptions): Pr
     console.log(
       `\n${describeRun(outcomes, new Catalogue(db).totals(), (performance.now() - started) / 1000)}`,
     );
-    return outcomes.some((outcome) => outcome.error === null);
+    return tidy === true || outcomes.some((outcome) => outcome.error === null);
   } finally {
     db.close();
   }
@@ -84,6 +86,7 @@ async function main(): Promise<void> {
       board: { type: 'string' },
       every: { type: 'string' },
       fresh: { type: 'boolean' },
+      tidy: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
