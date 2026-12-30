@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import './jobs.css' layer(components);
 
-/* Anek, drawn by Ek Type in Mumbai for ten Indian scripts and Latin. */
+/* Anek, drawn by Ek Type in Mumbai. */
 @font-face {
   font-family: Anek;
   src: url('../assets/fonts/anek-latin.woff2') format('woff2');
@@ -16,14 +16,6 @@
   font-weight: 100 800;
   font-display: swap;
   unicode-range: U+20B9, U+0100-017F;
-}
-
-/* Holds the letters of one word: खिड़की. */
-@font-face {
-  font-family: Wordmark;
-  src: url('../assets/fonts/anek-devanagari-wordmark.woff2') format('woff2');
-  font-weight: 100 800;
-  font-display: swap;
 }
 
 /* Arial at Anek's proportions, so that nothing jumps when Anek arrives. */
@@ -99,7 +91,6 @@
   --color-light: var(--light);
   --shadow-lift: var(--lift);
   --font-sans: Anek, 'Anek Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-wordmark: Wordmark, 'Nirmala UI', 'Noto Sans Devanagari', sans-serif;
   --animate-daybreak: daybreak 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   @keyframes daybreak {

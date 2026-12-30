@@ -11,7 +11,7 @@ sends you to the source to apply.
 
 ![The home page: a search box over a list of jobs, with window light falling across the page](docs/images/home-light.png)
 
-_Khidki_ (खिड़की) is Hindi for window. On 30 December 2026 it showed 10,825 jobs from 1,523 employers.
+_Khidki_ is Hindi for window. On 30 December 2026 it showed 10,825 jobs from 1,523 employers.
 
 ## What it does
 

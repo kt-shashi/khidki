@@ -2,7 +2,7 @@
 
 **Decided:** 30 December 2026, and kept by the owner the same day after looking at the alternatives below
 
-**Khidki** (खिड़की) is Hindi for window: one window onto many jobs. "Single window" is also how Indians describe a service
+**Khidki** is Hindi for window: one window onto many jobs. "Single window" is also how Indians describe a service
 that saves going from counter to counter. The word is short, easy to say across the country and simple to draw, which is
 where the logo and the light on the page come from.
 
