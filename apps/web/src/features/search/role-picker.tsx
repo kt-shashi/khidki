@@ -1,7 +1,7 @@
 import { ROLE_GROUPS, ROLE_GROUP_IDS, roleName, rolesIn, type Role } from '@khidki/core/browser';
 import { ChevronIcon } from '@/components/icons';
 import { formatCount } from '@/lib/format';
-import { FIELD, PARAMS } from './filters';
+import { FIELD, PARAMS } from '@khidki/search';
 import { followField } from './role-boxes';
 
 interface RolePickerProps {

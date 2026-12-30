@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { askWhetherOpen } from './live-check';
+import { askWhetherOpen } from './ask-open.ts';
 
 const says =
   (status: number, body = '') =>

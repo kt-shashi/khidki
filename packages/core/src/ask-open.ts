@@ -1,4 +1,4 @@
-/** What a hiring system says about one job, asked from the visitor's browser. */
+/** What a hiring system says about one job. Asked by a visitor's browser, and by the local API. */
 export type Answer = 'open' | 'closed' | 'unknown';
 
 const PATIENCE_MS = 6_000;

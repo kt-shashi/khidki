@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { jobPath, jobSlugIn } from './job-path';
+import { jobPath, jobSlugIn } from './job-path.ts';
 
 const id = '3f9a1c2b7d4e';
 

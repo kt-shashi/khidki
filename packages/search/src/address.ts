@@ -7,7 +7,7 @@ import {
   rolesIn,
   type Role,
 } from '@khidki/core/browser';
-import type { JobFilters } from '@khidki/search';
+import type { JobFilters } from './job-index.ts';
 
 /** The names used in addresses, such as `/search/?q=react&place=pune&role=backend`. */
 export const PARAMS = {

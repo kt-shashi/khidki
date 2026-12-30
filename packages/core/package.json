@@ -5,6 +5,7 @@
   "description": "Domain rules: what a job is, whether India can do it, and how it is described.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts"

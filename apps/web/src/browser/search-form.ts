@@ -1,5 +1,5 @@
 import { groupOf, type Role } from '@khidki/core/browser';
-import { FIELD, PARAMS } from '@/features/search/filters';
+import { FIELD, PARAMS } from '@khidki/search';
 import { SEARCH_INDEX } from '@/features/search/load-index';
 import { followField } from '@/features/search/role-boxes';
 import { to } from '@/lib/links';

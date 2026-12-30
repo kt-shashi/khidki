@@ -1,7 +1,7 @@
 import { findSource } from '@khidki/core';
 import type { APIRoute } from 'astro';
 import { companies, jobs } from '@/build/catalogue';
-import { jobPath } from '@/features/jobs/job-path';
+import { jobPath } from '@khidki/search';
 import { to } from '@/lib/links';
 
 /** The most addresses one sitemap may hold. */

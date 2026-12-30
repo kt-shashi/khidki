@@ -48,7 +48,8 @@ That is the closest Indian case to this project, and the reason Khidki sends peo
 2. Anything that gets past a login, a CAPTCHA, a rate limit or an IP block.
 3. Resumes, applications, fees or work on behalf of an employer.
 4. On-site jobs outside India.
-5. A public download or API of the listings. Himalayas forbids passing its jobs on, and full copies raise every copyright risk
+5. A public download of the listings, or an API that serves them to the world. The [local API](../api.md) is neither: it runs on
+   one person's computer, reads the site as their browser would, and leaves out every job that came through a job board. Himalayas forbids passing its jobs on, and full copies raise every copyright risk
    above. The file the search page reads is part of the site, and holds facts only: no extracts and no links. Himalayas says
    itself that a site may fetch its jobs in "a build step" and serve them "from your own origin"
    ([API guide](https://himalayas.app/api)). Never offer that file to others.

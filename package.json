@@ -17,6 +17,7 @@
     "build": "npm run build --workspace @khidki/web",
     "verify": "npm run verify --workspace @khidki/web",
     "preview": "npm run preview --workspace @khidki/web",
+    "api": "node apps/api/src/cli.ts",
     "ingest": "node --disable-warning=ExperimentalWarning apps/ingest/src/cli.ts",
     "sample": "node --disable-warning=ExperimentalWarning apps/ingest/src/sample-cli.ts",
     "discover": "node --disable-warning=ExperimentalWarning apps/ingest/src/discover-cli.ts",

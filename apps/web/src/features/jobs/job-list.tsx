@@ -13,7 +13,7 @@ import {
 } from '@/lib/format';
 import { to } from '@/lib/links';
 import { CreditLink } from './credit';
-import { jobPath } from './job-path';
+import { jobPath } from '@khidki/search';
 
 interface Fact {
   text: string;

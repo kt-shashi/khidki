@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { choicesFor, placeChoice } from './choices';
 import { describeSearch } from './describe';
-import { isFiltered, parseSearch, searchPath } from './filters';
+import { isFiltered, parseSearch, searchPath } from '@khidki/search';
 import { PORTALS, portalHref } from './portals';
 
 const read = (query: string) => parseSearch(new URLSearchParams(query));

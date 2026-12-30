@@ -5,6 +5,7 @@
   "description": "The search engine that runs in a visitor's browser, and the small file it reads.",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },

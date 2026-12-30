@@ -5,4 +5,5 @@
 export * from './vocabulary.ts';
 export * from './roles.ts';
 export { citiesInMarket, findCity, marketName, marketOf, type City } from './location/cities.ts';
+export { askWhetherOpen, type Answer } from './ask-open.ts';
 export { slugify } from './text/slug.ts';

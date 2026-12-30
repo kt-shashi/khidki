@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { loadIndex } from '@/features/search/load-index';
 import { to, within } from '@/lib/links';
 import { JobList } from './job-list';
-import { jobPath, jobSlugIn } from './job-path';
+import { jobPath, jobSlugIn } from '@khidki/search';
 
 const SHOWN = 6;
 
