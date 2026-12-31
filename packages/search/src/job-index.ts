@@ -2,6 +2,8 @@ import { findCity, marketOf, type JobCard, type Level, type Role, type WorkMode 
 import { TextIndex } from './text-index.ts';
 
 export interface JobFilters {
+  /** Allow the final word to be incomplete in interactive searches. */
+  partial?: boolean;
   query?: string | undefined;
   /** A city or a metro region, such as "pune" or "delhi-ncr". */
   market?: string | undefined;
@@ -183,7 +185,7 @@ export class JobIndex {
 
   #select(filters: JobFilters, now: Date): { rows: number[]; scores: Map<number, number> | null } {
     const { query, market, postedWithinDays } = filters;
-    const scores = query ? this.#words.match(query) : null;
+    const scores = query ? this.#words.match(query, filters.partial) : null;
     const since = postedWithinDays ? now.getTime() - postedWithinDays * DAY : -Infinity;
     const tests = [
       (row: number) => filters.unverified === true || this.jobs[row]?.verified === true,

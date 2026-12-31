@@ -41,6 +41,14 @@ export class Lexicon {
     return numbers.length > 0 && numbers.every((number) => number !== undefined) ? numbers : null;
   }
 
+  startingWith(prefix: string): Set<number> {
+    const matches = new Set<number>();
+    for (const [word, id] of this.#byWord) {
+      if (word.startsWith(prefix)) matches.add(id);
+    }
+    return matches;
+  }
+
   #numberOf(word: string): number {
     const known = this.#byWord.get(word);
     if (known !== undefined) return known;

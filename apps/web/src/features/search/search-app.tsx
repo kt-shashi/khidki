@@ -1,6 +1,6 @@
 import type { Role } from '@khidki/core/browser';
 import type { JobIndex, JobPage } from '@khidki/search';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { Pagination } from '@/components/pagination';
 import { JobList, JobListByDay } from '@/features/jobs/job-list';
 import { to } from '@/lib/links';
@@ -20,22 +20,32 @@ type Loaded = JobIndex | 'loading' | 'failed';
 interface Visit {
   address: string;
   now: Date;
+  typing?: boolean;
 }
 
 /** The search in the address bar, so that it can be shared, bookmarked and walked back through. */
 function useAddress() {
   // Unknown while the page is built, and until the browser has looked.
   const [visit, setVisit] = useState<Visit | null>(null);
-  const read = () => setVisit({ address: location.search, now: new Date() });
+  const read = () => {
+    setVisit({ address: location.search, now: new Date() });
+  };
   useEffect(() => {
     read();
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);
-  const go = (path: `/search/${string}`) => {
-    history.pushState(null, '', to(path));
-    read();
-  };
+  const go = useCallback(
+    (path: `/search/${string}`, typing = false) => {
+      const url = to(path);
+      if (url !== location.pathname + location.search) {
+        if (typing && visit?.typing) history.replaceState(null, '', url);
+        else history.pushState(null, '', url);
+      }
+      setVisit({ address: location.search, now: new Date(), typing });
+    },
+    [visit],
+  );
   return { visit, go };
 }
 
@@ -62,7 +72,11 @@ function searchWith(index: JobIndex, { filters, page }: SearchState, now: Date) 
 export function SearchApp() {
   const { visit, go } = useAddress();
   const { index, retry } = useJobIndex();
-  const state = useMemo(() => parseSearch(new URLSearchParams(visit?.address)), [visit]);
+  const state = useMemo(() => {
+    const parsed = parseSearch(new URLSearchParams(visit?.address));
+    if (parsed.filters.query) parsed.filters.partial = true;
+    return parsed;
+  }, [visit]);
   const { filters } = state;
 
   const found = useMemo(() => {
@@ -80,6 +94,13 @@ export function SearchApp() {
   useEffect(() => {
     if (visit) document.title = `${title} · Khidki`;
   }, [visit, title]);
+
+  const search = useCallback(
+    (params: URLSearchParams, typing = false) => {
+      go(searchPath(parseSearch(params).filters), typing);
+    },
+    [go],
+  );
 
   const turnTo = (page: number) => {
     go(searchPath(filters, page));
@@ -100,7 +121,7 @@ export function SearchApp() {
         without={filters.without}
         roleCounts={found?.roles ?? NO_COUNTS}
         unverified={{ on: filters.unverified ?? false, count: found?.unverified ?? 0 }}
-        onSearch={(params) => go(searchPath(parseSearch(params).filters))}
+        onSearch={search}
       >
         {isFiltered(filters) && (
           <button
