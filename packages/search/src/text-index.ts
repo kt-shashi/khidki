@@ -62,11 +62,6 @@ class SharedTexts {
     this.#places.set(key, this.texts.length);
     return this.texts.push(this.#lexicon.learn(...wording.map(wordsOf))) - 1;
   }
-
-  /** Which of the texts have a phrase. */
-  having(phrase: readonly number[]): boolean[] {
-    return this.texts.map((text) => includes(text, phrase));
-  }
 }
 
 interface Entry {
@@ -113,13 +108,13 @@ export class TextIndex {
    * A score for every job that has all the words, by its place in the list.
    * Any spelling of a word will do. Null when there is nothing to look for.
    */
-  match(query: string): Map<number, number> | null {
+  match(query: string, partial = false): Map<number, number> | null {
     const terms = expandQuery(query).filter(([word]) => !FILLER.has(word ?? ''));
     if (terms.length === 0) return null;
 
     let scores: Map<number, number> | null = null;
     for (const spellings of terms) {
-      const found = this.#score(spellings);
+      const found = this.#score(spellings, partial && spellings === terms.at(-1));
       if (scores) {
         for (const [row, score] of found) {
           const before = scores.get(row);
@@ -138,12 +133,21 @@ export class TextIndex {
   }
 
   /** Jobs that have at least one of the spellings. All spellings count alike, however rare each is. */
-  #score(spellings: readonly string[]): Map<number, number> {
+  #score(spellings: readonly string[], partial: boolean): Map<number, number> {
     const found = new Map<number, number>();
     for (const spelling of spellings) {
       const phrase = this.#lexicon.find(spelling);
       if (!phrase) continue;
-      for (const [row, weight] of this.#weigh(phrase)) found.set(row, Math.max(weight, found.get(row) ?? 0));
+      for (const [row, weight] of this.#weigh((text) => includes(text, phrase)))
+        found.set(row, Math.max(weight, found.get(row) ?? 0));
+    }
+    // Keep exact words and synonyms ahead of prefix matching (Java is not JavaScript).
+    if (partial && !found.size && spellings.length === 1) {
+      const words = wordsOf(spellings[0] ?? '');
+      if (words.length === 1) {
+        const ids = this.#lexicon.startingWith(words[0] ?? '');
+        if (ids.size) return this.#weigh((text) => text.some((id) => ids.has(id)));
+      }
     }
     // A word that nearly every job has says little, so it counts for little.
     const rarity = Math.log(1 + this.#entries.length / Math.max(1, found.size));
@@ -152,16 +156,16 @@ export class TextIndex {
   }
 
   /** How much a phrase says about each job that has it. */
-  #weigh(phrase: readonly number[]): Map<number, number> {
-    const companies = this.#companies.having(phrase);
-    const roles = this.#roles.having(phrase);
-    const skills = this.#skills.having(phrase);
-    const places = this.#places.having(phrase);
+  #weigh(matches: (text: number[]) => boolean): Map<number, number> {
+    const companies = this.#companies.texts.map(matches);
+    const roles = this.#roles.texts.map(matches);
+    const skills = this.#skills.texts.map(matches);
+    const places = this.#places.texts.map(matches);
 
     const found = new Map<number, number>();
     this.#entries.forEach((entry, row) => {
       const weight =
-        (includes(entry.title, phrase) ? WEIGHT.title : 0) +
+        (matches(entry.title) ? WEIGHT.title : 0) +
         (roles[entry.role] ? WEIGHT.role : 0) +
         (companies[entry.company] ? WEIGHT.company : 0) +
         (entry.skills.some((skill) => skills[skill]) ? WEIGHT.skill : 0) +

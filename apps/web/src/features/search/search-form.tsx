@@ -1,11 +1,12 @@
 import type { Role } from '@khidki/core/browser';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { SearchIcon } from '@/components/icons';
 import { to } from '@/lib/links';
 import type { Choice } from './choices';
 import { Dropdown } from './dropdown';
 import { PARAMS } from '@khidki/search';
+import { readForm, watchQuery } from './live-query';
 import { RolePicker } from './role-picker';
 import { UnverifiedSwitch } from './unverified-switch';
 
@@ -22,7 +23,7 @@ interface SearchFormProps {
    * Answers a search on the spot. Without it, this is a plain form that opens
    * the search page, and `browser/search-form.ts` adds the small comforts.
    */
-  onSearch?: (params: URLSearchParams) => void;
+  onSearch?: (params: URLSearchParams, typing?: boolean) => void;
   children?: ComponentChildren;
 }
 
@@ -40,18 +41,17 @@ export function SearchForm({
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Follows the Back button, and leaves half-typed words alone at any other time.
-  useEffect(() => {
-    if (inputRef.current) inputRef.current.value = query;
-  }, [query]);
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    const form = formRef.current;
+    if (!input || !form || !onSearch) return;
+    // Preserve trailing spaces and the caret when reflecting our own edits.
+    if (input.value.trim() !== query) input.value = query;
+    return watchQuery(input, () => onSearch(readForm(form), true));
+  }, [query, onSearch]);
 
   const search = () => {
-    if (!formRef.current || !onSearch) return;
-    const params = new URLSearchParams();
-    for (const [name, value] of new FormData(formRef.current)) {
-      if (typeof value === 'string' && value.trim()) params.append(name, value.trim());
-    }
-    onSearch(params);
+    if (formRef.current) onSearch?.(readForm(formRef.current));
   };
   const live = onSearch
     ? {

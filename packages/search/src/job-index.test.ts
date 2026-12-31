@@ -68,6 +68,16 @@ describe('searching by words', () => {
     expect(find({ query }).sort()).toEqual([...expected].sort());
   });
 
+  it('completes only the final word in interactive searches and respects filters', () => {
+    const preview = (query: string) => find({ query, partial: true });
+    expect(preview('data ana')).toEqual(['Data Analyst']);
+    expect(preview('kaf')).toEqual(['Backend Software Engineer']);
+    expect(preview('acm')).toHaveLength(4);
+    expect(preview('dat analyst')).toEqual([]);
+    expect(find({ query: 'ana', partial: true, workMode: 'remote' })).toEqual([]);
+    expect(find({ query: 'ana' })).toEqual([]);
+  });
+
   it('survives input that means nothing', () => {
     for (const query of ['"', '* OR (', '++', '-', '\\', '%27', '🙂']) {
       expect(() => find({ query })).not.toThrow();

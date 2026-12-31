@@ -1,6 +1,7 @@
 import { groupOf, type Role } from '@khidki/core/browser';
-import { FIELD, PARAMS } from '@khidki/search';
-import { SEARCH_INDEX } from '@/features/search/load-index';
+import { FIELD, PARAMS, parseSearch } from '@khidki/search';
+import { loadIndex } from '@/features/search/load-index';
+import { watchQuery, readForm } from '@/features/search/live-query';
 import { followField } from '@/features/search/role-boxes';
 import { to } from '@/lib/links';
 import { mySearch } from './my-search';
@@ -41,17 +42,31 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-plain]'
     }
   });
 
-  // Someone about to search will need the jobs, so start fetching them now.
-  form.addEventListener(
-    'focusin',
-    () => {
-      const link = document.createElement('link');
-      link.rel = 'prefetch';
-      link.href = to(SEARCH_INDEX);
-      document.head.append(link);
-    },
-    { once: true },
-  );
+  const input = form.querySelector<HTMLInputElement>('input[type="search"]');
+  const preview = document.querySelector<HTMLElement>('[data-preview]');
+  const newest = document.querySelector<HTMLElement>('section[aria-labelledby="newest"]');
+  if (!input || !preview || !newest) continue;
+
+  const show = (active: boolean) => {
+    newest.hidden = active;
+    preview.hidden = !active;
+  };
+  const previewQuery = async () => {
+    const { filters } = parseSearch(readForm(form));
+    if (!filters.query) return show(false);
+    const query = filters.query;
+    try {
+      const [index, { renderPreview }] = await Promise.all([loadIndex(), import('./search-preview')]);
+      if (input.value.trim() !== query) return;
+      renderPreview(preview, index, filters);
+      show(true);
+    } catch {
+      if (input.value.trim() !== query) return;
+      preview.textContent = 'Results could not load. Press Search to try again.';
+      show(true);
+    }
+  };
+  watchQuery(input, () => void previewQuery());
 }
 
 // A search kept earlier is one click away.
